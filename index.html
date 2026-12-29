@@ -3,34 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>ARKAN | أركان — متجر الملابس الرياضية الفاخرة</title>
-  <meta name="description" content="متجر أركان للملابس الرياضية الفاخرة للشباب والنساء — توصيل سريع لباب البيت لجميع المحافظات. تواصل واتساب: 01023403147">
+  <title>RAOUF Store — ستور الملابس الرياضية الفاخرة</title>
+  <meta name="description" content="RAOUF Store للملابس الرياضية الفاخرة للشباب والنساء — تيشيرتات تقنية، شورتات مخططة، واستريتشات مع توصيل سريع لباب البيت. واتساب: 01023403147">
 
-  <!-- Bold Arabic Fonts & Material Icons -->
+  <!-- Bold Arabic & Athletic Display Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=JetBrains+Mono:wght@600;700&family=Montserrat:ital,wght@0,800;0,900;1,900&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
 
-  <!-- IMPORTANT: Tailwind CDN FIRST, then custom config so every token & font applies -->
+  <!-- Tailwind CDN FIRST, then custom config -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script src="js/tailwind-config.js"></script>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body class="bg-obsidian text-pure-white antialiased selection:bg-bronze-gold selection:text-obsidian">
 
-  <!-- Top Delivery & Phone Announcement Bar (Centered Perfectly) -->
+  <!-- Top Delivery & Phone Announcement Bar -->
   <div class="bg-charcoal-slate border-b border-outline-dark px-3 py-2 text-center">
     <p id="top-announcement-text" class="font-extrabold text-[11px] sm:text-xs text-warm-sand leading-snug">
-      توصيل سريع لباب البيت لجميع المحافظات · شحن مجاني فوق 1,500 EGP · واتساب: 01023403147
+      RAOUF Store · توصيل سريع لجميع المحافظات · شحن مجاني فوق 1,500 EGP · واتساب: 01023403147
     </p>
   </div>
 
   <!-- STICKY PRECISION 3-ZONE HEADER:
-       [Right: Cart] —— [Dead-Center: ARKAN Brand] —— [Left: 3-Bars Menu] -->
+       [Right: Cart] —— [Dead-Center: RAOUF STORE Signature Logo] —— [Left: 3-Bars Menu] -->
   <header class="sticky top-0 z-40 bg-obsidian/95 backdrop-blur border-b border-outline-dark">
     <div class="max-w-7xl mx-auto px-3.5 sm:px-6 h-16 sm:h-20 header-three-grid">
-      <!-- 1. RIGHT ZONE (على اليمين بالضبط): السلة -->
+      <!-- 1. RIGHT ZONE: السلة -->
       <div class="zone-right">
         <button
           type="button"
@@ -48,18 +48,33 @@
         </button>
       </div>
 
-      <!-- 2. CENTER ZONE (في المنتصف بالضبط): اسم البراند أركان | ARKAN -->
+      <!-- 2. CENTER ZONE: RAOUF STORE Signature Athletic Logo (Dead-Center) -->
       <div class="zone-center">
-        <a href="index.html" class="inline-flex items-center gap-2">
-          <span class="w-9 h-9 rounded-xl gold-gradient-btn flex items-center justify-center font-black text-lg shrink-0">أ</span>
-          <div class="flex flex-col items-center leading-none">
-            <span class="font-black text-xl sm:text-2xl text-pure-white tracking-tight">أركان</span>
-            <span dir="ltr" class="font-mono text-[10px] font-bold text-bronze-gold tracking-[0.22em] mt-0.5">ARKAN</span>
-          </div>
+        <a href="index.html" class="raouf-brand-link" aria-label="RAOUF Store">
+          <span class="raouf-emblem" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="raoufGoldHdr" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#F7DF9C"/>
+                  <stop offset="50%" stop-color="#D4AF61"/>
+                  <stop offset="100%" stop-color="#9E762E"/>
+                </linearGradient>
+              </defs>
+              <path d="M8 6H19.5C23.4 6 26 8.3 26 11.8C26 14.6 24.2 16.7 21.2 17.4L26.5 26H21.1L16.4 17.8H12.6V26H8V6ZM12.6 14H18.7C20.4 14 21.4 13.1 21.4 11.8C21.4 10.5 20.4 9.7 18.7 9.7H12.6V14Z" fill="url(#raoufGoldHdr)"/>
+              <path d="M4.8 26L9.2 18.5H6L3 26H4.8Z" fill="#B01E38"/>
+            </svg>
+          </span>
+          <span class="raouf-wordmark-wrap">
+            <span class="raouf-wordmark-main">RAOUF</span>
+            <span class="raouf-wordmark-sub">
+              <span class="raouf-wordmark-bar"></span>
+              <span class="raouf-wordmark-store">STORE</span>
+            </span>
+          </span>
         </a>
       </div>
 
-      <!-- 3. LEFT ZONE (على اليسار بالضبط): الشرطات الثلاث للقائمة -->
+      <!-- 3. LEFT ZONE: الشرطات الثلاث للقائمة -->
       <div class="zone-left">
         <button
           type="button"
@@ -72,7 +87,7 @@
       </div>
     </div>
 
-    <!-- Quick Mobile-Friendly Category Navigation Strip (Perfectly Centered, Zero Clipping on Mobile) -->
+    <!-- Centered Sportswear Navigation Pills -->
     <nav aria-label="أقسام المتجر" class="border-t border-outline-dark/80 bg-obsidian/90">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
         <a href="#mens-tees" class="px-3 py-1.5 rounded-full bg-charcoal-slate border border-outline-dark hover:border-bronze-gold font-extrabold text-[11px] sm:text-xs text-pure-white">تيشيرتات</a>
@@ -85,60 +100,74 @@
   </header>
 
   <main>
-    <!-- LUXURY FANTASY HERO SECTION (Mobile-First Centered Alignment) -->
+    <!-- SLEEK, CRISP, CONCISE SPORTSWEAR HERO (Zero Wordy Clutter, Zero Washed-Out Text) -->
     <section id="hero" class="hero-luxury-bg text-pure-white overflow-hidden">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <!-- Editorial Copy: Centered on Mobile, Right-Aligned on Large Desktop -->
-        <div class="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-right gap-5">
-          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-charcoal-slate luxury-gold-border">
-            <span class="px-2.5 py-0.5 rounded-full bg-crimson-accent text-pure-white font-black text-xs">تشكيلة 2026</span>
-            <span class="font-extrabold text-xs text-warm-sand">توصيل سريع لباب البيت</span>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-7 sm:py-11 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+
+        <!-- Right Side: Crisp, Short, High-Impact Sportswear Pitch -->
+        <div class="lg:col-span-5 flex flex-col items-center lg:items-start text-center lg:text-right gap-4">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-charcoal-slate luxury-gold-border">
+            <span class="w-2 h-2 rounded-full bg-crimson-accent"></span>
+            <span dir="ltr" class="font-display font-black italic text-[11px] tracking-wider text-bronze-gold">NEW DROP 2026</span>
           </div>
 
-          <h1 class="font-black text-3xl sm:text-5xl leading-[1.25] text-pure-white max-w-xl">
-            فخامة المظهر الرياضي بأقوى خامة وتفصيل
+          <h1 class="font-black text-2xl sm:text-3xl lg:text-[38px] leading-[1.3] text-pure-white">
+            قوة الأداء وفخامة الاستايل الرياضي
           </h1>
 
-          <p class="font-bold text-sm sm:text-base text-muted-on-dark max-w-lg leading-relaxed">
-            تيشيرتات رياضية بألوان جريئة، شورتات مخططة بخياطة احترافية، واستريتشات ضاغطة للشباب والنساء. اطلب الآن من هاتفك في ثوانٍ مع توصيل سريع لجميع المحافظات.
+          <!-- Crisp Bright Quick-Tags instead of a long dull paragraph -->
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2">
+            <span class="px-3 py-1 rounded-lg bg-charcoal-slate border border-outline-dark font-extrabold text-xs text-pure-white">تيشيرتات تقنية</span>
+            <span class="px-3 py-1 rounded-lg bg-charcoal-slate border border-outline-dark font-extrabold text-xs text-pure-white">شورتات مخططة</span>
+            <span class="px-3 py-1 rounded-lg bg-charcoal-slate border border-outline-dark font-extrabold text-xs text-pure-white">استريتشات</span>
+          </div>
+
+          <p class="font-extrabold text-xs sm:text-sm text-warm-sand flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-bronze-gold text-lg">local_shipping</span>
+            <span>توصيل سريع لباب البيت لجميع المحافظات (24 - 48 ساعة)</span>
           </p>
 
-          <!-- Primary & WhatsApp CTAs -->
-          <div class="w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-1">
-            <a href="#mens-tees" class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full gold-gradient-btn text-sm sm:text-base font-black">
-              <span>تسوق التشكيلة الآن</span>
-              <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_back</span>
+          <!-- Clean Balanced Action Buttons -->
+          <div class="w-full sm:w-auto flex flex-row items-center justify-center lg:justify-start gap-2.5 pt-1">
+            <a href="#mens-tees" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3 rounded-full gold-gradient-btn text-xs sm:text-sm font-black">
+              <span>تسوق الآن</span>
+              <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_back</span>
             </a>
 
-            <a href="https://wa.me/201023403147" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-charcoal-slate border border-[#25D366]/50 text-pure-white hover:border-[#25D366] font-extrabold text-sm">
-              <span class="material-symbols-outlined text-lg text-[#25D366]">chat</span>
-              <span>اطلب عبر واتساب</span>
+            <a href="https://wa.me/201023403147" target="_blank" rel="noopener" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-full bg-charcoal-slate border border-[#25D366]/60 text-pure-white hover:bg-[#25D366] hover:text-obsidian transition-colors font-extrabold text-xs sm:text-sm">
+              <span class="material-symbols-outlined text-base text-[#25D366]">chat</span>
+              <span>اطلب واتساب</span>
             </a>
           </div>
 
-          <!-- Delivery & Store Rating Trust Cards (Perfectly Balanced 3 Columns) -->
-          <div class="w-full grid grid-cols-3 gap-2.5 pt-4 border-t border-outline-dark text-center">
-            <div class="rounded-xl bg-charcoal-slate/80 border border-outline-dark p-2.5">
-              <p class="font-black text-base sm:text-lg text-bronze-gold">24 - 48h</p>
-              <p class="font-bold text-[11px] sm:text-xs text-muted-on-dark">توصيل لباب البيت</p>
+          <!-- Compact 3-Metric Bar -->
+          <div class="w-full grid grid-cols-3 gap-2 pt-3 border-t border-outline-dark/80 text-center">
+            <div class="rounded-xl bg-charcoal-slate/90 border border-outline-dark py-2 px-1.5">
+              <p dir="ltr" class="font-display font-black text-sm text-bronze-gold">24-48h</p>
+              <p class="font-bold text-[11px] text-pure-white/90">توصيل سريع</p>
             </div>
-            <div class="rounded-xl bg-charcoal-slate/80 border border-outline-dark p-2.5">
-              <p class="font-black text-base sm:text-lg text-pure-white" dir="ltr">4.9 ★</p>
-              <p class="font-bold text-[11px] sm:text-xs text-muted-on-dark">تقييم العملاء</p>
+            <div class="rounded-xl bg-charcoal-slate/90 border border-outline-dark py-2 px-1.5">
+              <p dir="ltr" class="font-display font-black text-sm text-pure-white">4.9 ★</p>
+              <p class="font-bold text-[11px] text-pure-white/90">تقييم العملاء</p>
             </div>
-            <div class="rounded-xl bg-charcoal-slate/80 border border-outline-dark p-2.5">
-              <p class="font-black text-base sm:text-lg text-pure-white">14 يوم</p>
-              <p class="font-bold text-[11px] sm:text-xs text-muted-on-dark">ضمان استبدال</p>
+            <div class="rounded-xl bg-charcoal-slate/90 border border-outline-dark py-2 px-1.5">
+              <p class="font-black text-sm text-pure-white">14 يوم</p>
+              <p class="font-bold text-[11px] text-pure-white/90">ضمان استبدال</p>
             </div>
           </div>
         </div>
 
-        <!-- Clean Uncluttered Hero Photo -->
-        <div class="lg:col-span-6">
-          <div class="rounded-2xl overflow-hidden luxury-gold-border bg-charcoal-slate shadow-2xl">
-            <img src="images/image_1.png" alt="تشكيلة ملابس أركان الرياضية الفاخرة" class="w-full h-[300px] sm:h-[430px] object-cover">
+        <!-- Left Side: Campaign Editorial Banner (7 Columns for True Sportswear Impact) -->
+        <div class="lg:col-span-7">
+          <div class="relative rounded-2xl overflow-hidden hero-frame-glow bg-charcoal-slate">
+            <img src="images/image_1.png" alt="RAOUF Store Performance Sportswear" class="w-full h-[280px] sm:h-[390px] lg:h-[420px] object-cover">
+            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-obsidian/90 via-obsidian/30 to-transparent p-4 flex items-center justify-between">
+              <span class="font-extrabold text-xs text-warm-sand">خامات رياضية احترافية · جيم وشارع</span>
+              <span dir="ltr" class="font-display font-black italic text-xs tracking-widest text-bronze-gold">RAOUF PERFORMANCE</span>
+            </div>
           </div>
         </div>
+
       </div>
     </section>
 
@@ -180,12 +209,11 @@
     <!-- SECTION 1: ATHLETIC T-SHIRTS ON PURE WHITE (#FFFFFF) -->
     <section id="mens-tees" class="bg-pure-white text-obsidian py-12 sm:py-16">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col gap-8">
-        <!-- Centered Section Header -->
-        <div class="text-center max-w-2xl mx-auto flex flex-col items-center gap-2">
-          <span class="px-3.5 py-1 rounded-full bg-warm-sand text-crimson-accent font-extrabold text-xs">قسم التيشيرتات الرياضية · رجالي وشبابي</span>
+        <div class="text-center max-w-xl mx-auto flex flex-col items-center gap-2">
+          <span class="px-3.5 py-1 rounded-full bg-warm-sand text-crimson-accent font-extrabold text-xs">تيشيرتات RAOUF الرياضية</span>
           <h2 class="font-black text-2xl sm:text-4xl text-obsidian">تيشيرتات الأداء الفائق</h2>
           <p class="font-bold text-xs sm:text-sm text-muted-on-light">
-            خامات باردة مسامية وتفصيل يبرز القوام الرياضي. اضغط على دائرة اللون لتغيير صورة التيشيرت فوراً واطلب مع توصيل لباب البيت.
+            اختر اللون والمقاس مباشرة من البطاقة مع توصيل سريع لباب البيت.
           </p>
         </div>
 
@@ -196,20 +224,18 @@
     <!-- SECTION 2: SIDE-STRIPED SHORTS ON WARM SAND (#EAE0D5) -->
     <section id="striped-shorts" class="bg-warm-sand text-obsidian py-12 sm:py-16">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col gap-8">
-        <!-- Centered Section Header -->
-        <div class="text-center max-w-2xl mx-auto flex flex-col items-center gap-2">
-          <span class="px-3.5 py-1 rounded-full bg-pure-white text-crimson-accent font-extrabold text-xs">قسم الشورتات المخططة جانبياً</span>
+        <div class="text-center max-w-xl mx-auto flex flex-col items-center gap-2">
+          <span class="px-3.5 py-1 rounded-full bg-pure-white text-crimson-accent font-extrabold text-xs">شورتات RAOUF المخططة</span>
           <h2 class="font-black text-2xl sm:text-4xl text-obsidian">شورتات بخطوط جانبية متباينة</h2>
           <p class="font-bold text-xs sm:text-sm text-muted-on-light">
-            تباين حاد بين الأسود الفحمي والخطوط البيضاء والبيج مع جيوب بسحاب خفي وخياطة مقواة للتمارين الثقيلة.
+            خياطة مقواة وجيوب بسحاب خفي لحرية حركة كاملة في الجيم والمشوار.
           </p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <!-- Clean Macro Stitch Photo (Caption neatly below photo, not cluttering image) -->
           <div class="lg:col-span-4 rounded-2xl overflow-hidden border border-outline-light bg-pure-white flex flex-col justify-between">
             <div id="shorts-zoom-showcase" class="zoom-preview-container">
-              <img src="images/image_5.png" alt="تفاصيل خياطة الشورت المخطط" class="w-full h-72 lg:h-[380px] object-cover">
+              <img src="images/image_5.png" alt="تفاصيل خياطة شورت RAOUF المخطط" class="w-full h-72 lg:h-[380px] object-cover">
             </div>
             <div class="p-4 bg-obsidian text-pure-white flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5">
@@ -225,15 +251,14 @@
       </div>
     </section>
 
-    <!-- SECTION 3: COMPRESSION LEGGINGS + SIZE FINDER + COMPLETE THE LOOK (Obsidian #0F1115) -->
+    <!-- SECTION 3: COMPRESSION LEGGINGS + SIZE FINDER + COMPLETE THE LOOK -->
     <section id="womens-compression" class="bg-obsidian text-pure-white py-12 sm:py-16 border-t border-outline-dark">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col gap-8">
-        <!-- Centered Section Header -->
-        <div class="text-center max-w-2xl mx-auto flex flex-col items-center gap-2">
-          <span class="px-3.5 py-1 rounded-full bg-charcoal-slate luxury-gold-border text-bronze-gold font-extrabold text-xs">قسم الحريمي والاستريتشات الضاغطة</span>
+        <div class="text-center max-w-xl mx-auto flex flex-col items-center gap-2">
+          <span class="px-3.5 py-1 rounded-full bg-charcoal-slate luxury-gold-border text-bronze-gold font-extrabold text-xs">قسم الاستريتشات الضاغطة</span>
           <h2 class="font-black text-2xl sm:text-4xl text-pure-white">استريتشات الأداء والدعم العالي</h2>
           <p class="font-bold text-xs sm:text-sm text-muted-on-dark">
-            مرونة رباعية وثبات كامل بدون شفافية أثناء التمرين مع توصيل سريع واستبدال مضمون.
+            مرونة رباعية وثبات كامل للشباب والنساء بدون شفافية أثناء التمرين.
           </p>
         </div>
 
@@ -277,45 +302,43 @@
       </div>
     </section>
 
-    <!-- SECTION 4: STORE RATING, CUSTOMER REVIEWS, ABOUT US & DIRECT CONTACT (01023403147) -->
+    <!-- SECTION 4: STORE RATING, REVIEWS, ABOUT RAOUF STORE & DIRECT CONTACT (01023403147) -->
     <section id="about-contact" class="hero-luxury-bg text-pure-white py-12 sm:py-16 border-t border-outline-dark">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col gap-10">
 
-        <!-- Store Rating Summary Header (Centered) -->
         <div class="text-center max-w-2xl mx-auto flex flex-col items-center gap-3">
           <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-charcoal-slate luxury-gold-border">
             <span class="text-bronze-gold text-base">★★★★★</span>
             <span dir="ltr" class="font-black text-sm text-pure-white">4.9 / 5.0</span>
-            <span class="font-bold text-xs text-warm-sand">تقييم المتجر (+1,480 عميل)</span>
+            <span class="font-bold text-xs text-warm-sand">تقييم RAOUF Store (+1,480 عميل)</span>
           </div>
-          <h2 class="font-black text-2xl sm:text-4xl text-pure-white">ثقة عملائنا وتواصل مباشر معك</h2>
-          <p class="font-bold text-xs sm:text-sm text-muted-on-dark">
-            نضمن لك جودة الخامة ودقة المقاس وسرعة التوصيل لباب البيت في جميع محافظات مصر.
-          </p>
+          <h2 class="font-black text-2xl sm:text-4xl text-pure-white">آراء العملاء والتواصل المباشر</h2>
         </div>
 
-        <!-- Customer Reviews Grid -->
         <div id="store-reviews-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
 
-        <!-- About Store + Direct Contact Info (01023403147) + Direct Message Form -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <!-- About & Direct Phone / WhatsApp Card -->
+          <!-- About RAOUF Store & Phone 01023403147 -->
           <div class="lg:col-span-6 rounded-2xl bg-charcoal-slate luxury-gold-border p-5 sm:p-6 flex flex-col justify-between gap-5">
             <div class="flex flex-col gap-3 text-right">
-              <div class="flex items-center gap-2.5">
-                <span class="w-10 h-10 rounded-xl gold-gradient-btn flex items-center justify-center font-black text-lg">أ</span>
+              <div class="flex items-center justify-between gap-2">
                 <div>
-                  <h3 class="font-black text-xl text-pure-white">عن متجر أركان | ARKAN</h3>
-                  <span class="font-bold text-xs text-bronze-gold">ملابس رياضية فاخرة للشباب والنساء</span>
+                  <h3 class="font-black text-xl text-pure-white">عن RAOUF Store</h3>
+                  <span class="font-bold text-xs text-bronze-gold">ستور الملابس الرياضية الفاخرة</span>
                 </div>
+                <span class="raouf-emblem" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+                    <path d="M8 6H19.5C23.4 6 26 8.3 26 11.8C26 14.6 24.2 16.7 21.2 17.4L26.5 26H21.1L16.4 17.8H12.6V26H8V6ZM12.6 14H18.7C20.4 14 21.4 13.1 21.4 11.8C21.4 10.5 20.4 9.7 18.7 9.7H12.6V14Z" fill="#D4AF61"/>
+                    <path d="M4.8 26L9.2 18.5H6L3 26H4.8Z" fill="#B01E38"/>
+                  </svg>
+                </span>
               </div>
 
-              <p class="font-semibold text-sm text-muted-on-dark leading-relaxed">
-                متخصصون في الملابس الرياضية العصرية عالية الأداء (التيشيرتات التقنية، الشورتات المخططة جانبياً، والاستريتشات الضاغطة). نوفر خدمة توصيل سريعة لجميع المحافظات خلال 24 إلى 48 ساعة مع إمكانية الدفع عند الاستلام أو عبر فودافون كاش.
+              <p class="font-semibold text-sm text-pure-white/85 leading-relaxed">
+                نقدم في <strong>RAOUF Store</strong> أقوى تشكيلة ملابس رياضية للشباب والنساء بخامات تقنية وتقفيل احترافي، مع توصيل سريع لباب البيت لجميع محافظات مصر خلال 24 - 48 ساعة ودفع عند الاستلام أو فودافون كاش.
               </p>
 
-              <!-- Store Info Pills -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div class="rounded-xl bg-obsidian border border-outline-dark p-3.5 flex items-center gap-3">
                   <span class="material-symbols-outlined text-2xl text-bronze-gold">call</span>
                   <div class="text-right">
@@ -327,14 +350,13 @@
                 <div class="rounded-xl bg-obsidian border border-outline-dark p-3.5 flex items-center gap-3">
                   <span class="material-symbols-outlined text-2xl text-bronze-gold">local_shipping</span>
                   <div class="text-right">
-                    <span class="text-xs font-bold text-muted-on-dark block">التوصيل والشحن</span>
-                    <strong class="font-extrabold text-xs text-pure-white">لجميع المحافظات (24-48 ساعة)</strong>
+                    <span class="text-xs font-bold text-muted-on-dark block">خدمة التوصيل</span>
+                    <strong class="font-extrabold text-xs text-pure-white">جميع المحافظات (24-48 ساعة)</strong>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- Direct Action Buttons -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-outline-dark">
               <a
                 href="https://wa.me/201023403147"
@@ -343,7 +365,7 @@
                 class="py-3.5 px-4 rounded-xl bg-[#25D366] text-obsidian font-black text-sm flex items-center justify-center gap-2 hover:brightness-95"
               >
                 <span class="material-symbols-outlined text-xl">chat</span>
-                <span>تواصل واتساب:</span>
+                <span>واتساب:</span>
                 <span dir="ltr">01023403147</span>
               </a>
               <a
@@ -356,12 +378,12 @@
             </div>
           </div>
 
-          <!-- Send Message Directly to Dashboard & WhatsApp -->
+          <!-- Customer Direct Contact Form -->
           <div class="lg:col-span-6 rounded-2xl bg-charcoal-slate border border-outline-dark p-5 sm:p-6 flex flex-col justify-between gap-4">
             <div class="text-right">
-              <h3 class="font-black text-xl text-pure-white">تواصل معنا أو اترك طلبك الخاص</h3>
+              <h3 class="font-black text-xl text-pure-white">أرسل استفسارك أو طلبك الخاص</h3>
               <p class="font-bold text-xs text-muted-on-dark mt-1">
-                تصل رسالتك فوراً إلى لوحة التحكم (Dashboard) وإلى واتساب المتجر للرد عليك في أسرع وقت.
+                تصل رسالتك مباشرة إلى لوحة تحكم RAOUF Store وإلى الواتساب للرد الفوري.
               </p>
             </div>
 
@@ -377,14 +399,14 @@
                 id="contact-phone"
                 type="tel"
                 required
-                placeholder="رقم الموبايل للتواصل (مثال: 010xxxxxxxx)"
+                placeholder="رقم الموبايل للتواصل (010xxxxxxxx)"
                 class="w-full rounded-xl bg-obsidian border border-outline-dark px-4 py-3 font-bold text-sm text-pure-white placeholder:text-muted-on-dark focus:border-bronze-gold"
               >
               <textarea
                 id="contact-message"
                 rows="3"
                 required
-                placeholder="اكتب استفسارك عن المقاس أو الطقم أو العنوان..."
+                placeholder="اكتب رسالتك أو استفسارك عن المقاسات والتوصيل..."
                 class="w-full rounded-xl bg-obsidian border border-outline-dark px-4 py-3 font-bold text-sm text-pure-white placeholder:text-muted-on-dark focus:border-bronze-gold"
               ></textarea>
               <button
@@ -393,7 +415,7 @@
                 class="w-full py-3.5 px-6 rounded-full gold-gradient-btn font-black text-sm flex items-center justify-center gap-2"
               >
                 <span class="material-symbols-outlined text-lg">send</span>
-                <span>إرسال الرسالة والتواصل عبر واتساب</span>
+                <span>إرسال والتواصل عبر واتساب</span>
               </button>
             </form>
           </div>
@@ -402,16 +424,27 @@
     </section>
   </main>
 
-  <!-- FOOTER (Centered Clean Mobile-First Layout) -->
+  <!-- FOOTER -->
   <footer class="bg-obsidian text-pure-white border-t border-outline-dark py-8 pb-24 sm:pb-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col items-center text-center gap-4">
-      <div class="flex items-center gap-2">
-        <span class="w-8 h-8 rounded-lg gold-gradient-btn flex items-center justify-center font-black text-base">أ</span>
-        <span class="font-black text-lg text-bronze-gold">ARKAN | أركان</span>
+      <div class="raouf-brand-link">
+        <span class="raouf-emblem" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+            <path d="M8 6H19.5C23.4 6 26 8.3 26 11.8C26 14.6 24.2 16.7 21.2 17.4L26.5 26H21.1L16.4 17.8H12.6V26H8V6ZM12.6 14H18.7C20.4 14 21.4 13.1 21.4 11.8C21.4 10.5 20.4 9.7 18.7 9.7H12.6V14Z" fill="#D4AF61"/>
+            <path d="M4.8 26L9.2 18.5H6L3 26H4.8Z" fill="#B01E38"/>
+          </svg>
+        </span>
+        <span class="raouf-wordmark-wrap">
+          <span class="raouf-wordmark-main">RAOUF</span>
+          <span class="raouf-wordmark-sub">
+            <span class="raouf-wordmark-bar"></span>
+            <span class="raouf-wordmark-store">STORE</span>
+          </span>
+        </span>
       </div>
 
       <p class="font-bold text-xs text-muted-on-dark max-w-md">
-        متجر الملابس الرياضية الفاخرة — توصيل سريع لباب البيت لجميع محافظات مصر · خدمة العملاء والواتساب:
+        RAOUF Store للملابس الرياضية — توصيل سريع لباب البيت لجميع المحافظات · واتساب واتصال:
         <a href="tel:01023403147" dir="ltr" class="text-bronze-gold font-black">01023403147</a>
       </p>
 
@@ -425,27 +458,24 @@
     </div>
   </footer>
 
-  <!-- FLOATING MOBILE WHATSAPP QUICK BUTTON (01023403147) -->
+  <!-- FLOATING WHATSAPP BUTTON — Sleek Circle on Mobile, Pill on Desktop, Bottom-Left -->
   <a
     href="https://wa.me/201023403147"
     target="_blank"
     rel="noopener"
     aria-label="تواصل معنا عبر واتساب"
-    class="fixed bottom-4 right-4 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-[#25D366] text-obsidian font-black text-xs wa-float-shadow hover:scale-105 transition-transform"
+    class="fixed bottom-4 left-4 z-40 inline-flex items-center justify-center gap-2 w-12 h-12 sm:w-auto sm:h-auto sm:px-4 sm:py-3 rounded-full bg-[#25D366] text-obsidian font-black text-xs wa-float-shadow hover:scale-105 transition-transform"
   >
-    <span class="material-symbols-outlined text-xl">chat</span>
-    <span>واتساب</span>
+    <span class="material-symbols-outlined text-2xl sm:text-xl">chat</span>
+    <span class="hidden sm:inline">واتساب</span>
   </a>
 
-  <!-- MOBILE SLIDE-OUT MENU DRAWER (Opens when tapping the 3 bars on the left) -->
+  <!-- MOBILE SLIDE-OUT MENU DRAWER -->
   <div id="mobile-drawer-backdrop" hidden class="drawer-backdrop fixed inset-0 z-50 bg-obsidian/80 flex justify-end">
     <aside aria-label="قائمة المتجر" class="drawer-panel-left w-72 max-w-[85vw] h-screen bg-charcoal-slate text-pure-white border-r border-outline-dark p-5 flex flex-col justify-between overflow-y-auto">
       <div class="flex flex-col gap-5">
         <div class="flex items-center justify-between border-b border-outline-dark pb-4">
-          <div class="flex items-center gap-2">
-            <span class="w-8 h-8 rounded-lg gold-gradient-btn flex items-center justify-center font-black">أ</span>
-            <span class="font-black text-lg">قائمة أركان</span>
-          </div>
+          <span dir="ltr" class="font-display font-black italic text-lg text-pure-white">RAOUF <span class="text-bronze-gold not-italic text-xs tracking-widest">STORE</span></span>
           <button id="close-mobile-drawer" type="button" class="w-9 h-9 rounded-full bg-obsidian border border-outline-dark flex items-center justify-center">
             <span class="material-symbols-outlined text-lg">close</span>
           </button>
@@ -478,7 +508,7 @@
     </aside>
   </div>
 
-  <!-- SLIDE-OVER CART & CHECKOUT DRAWER (EGP + WhatsApp 01023403147) -->
+  <!-- SLIDE-OVER CART & CHECKOUT DRAWER -->
   <div id="cart-backdrop" hidden class="drawer-backdrop fixed inset-0 z-50 bg-obsidian/80 flex justify-end">
     <aside id="cart-drawer" aria-label="سلة التسوق وإتمام الطلب" class="drawer-panel-left w-full max-w-md h-[100dvh] bg-pure-white text-obsidian border-r border-outline-light p-4 sm:p-5 flex flex-col justify-between gap-4 overflow-y-auto">
       <div class="flex flex-col gap-4">
@@ -489,7 +519,6 @@
           </button>
         </div>
 
-        <!-- Delivery Progress -->
         <div class="rounded-xl bg-surface-soft border border-outline-light p-3 flex flex-col gap-2">
           <p id="free-shipping-msg" class="font-extrabold text-xs text-obsidian">توصيل سريع لباب البيت · مجاني للطلبات فوق 1,500 EGP</p>
           <div class="h-2 w-full rounded-full bg-outline-light overflow-hidden">
@@ -515,7 +544,6 @@
             <input id="checkout-address" type="text" required placeholder="العنوان بالتفصيل (المنطقة، الشارع، رقم العقار)" class="w-full rounded-xl border border-outline-light bg-pure-white px-3.5 py-2.5 font-bold text-sm text-obsidian focus:border-obsidian">
             <input id="checkout-notes" type="text" placeholder="ملاحظات إضافية للمندوب (اختياري)" class="w-full rounded-xl border border-outline-light bg-pure-white px-3.5 py-2 font-bold text-xs text-obsidian focus:border-obsidian">
 
-            <!-- Payment Method -->
             <div class="grid grid-cols-2 gap-2 pt-1">
               <button type="button" id="pay-cod-btn" class="py-3 px-3 rounded-xl border-2 border-obsidian bg-warm-sand text-obsidian font-extrabold text-xs flex items-center justify-center gap-1.5">
                 <span class="material-symbols-outlined text-base">payments</span>
@@ -546,7 +574,6 @@
         </div>
       </div>
 
-      <!-- Cart Totals in EGP -->
       <div id="cart-footer-totals" class="border-t border-outline-light pt-3 flex flex-col gap-2">
         <div class="flex items-center justify-between text-xs font-bold text-muted-on-light">
           <span>قيمة المنتجات:</span>
@@ -571,7 +598,7 @@
   <div id="quick-view-modal" hidden class="modal-backdrop fixed inset-0 z-50 bg-obsidian/85 p-4 flex items-center justify-center overflow-y-auto">
     <div class="modal-card w-full max-w-2xl rounded-2xl bg-charcoal-slate text-pure-white border border-outline-dark p-5 relative max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-outline-dark pb-3 mb-4">
-        <span class="font-extrabold text-xs text-bronze-gold">معاينة سريعة للقطعة</span>
+        <span class="font-extrabold text-xs text-bronze-gold">معاينة سريعة — RAOUF Store</span>
         <button id="close-quick-view-btn" type="button" aria-label="إغلاق" class="w-9 h-9 rounded-full bg-obsidian border border-outline-dark flex items-center justify-center">
           <span class="material-symbols-outlined text-base">close</span>
         </button>
@@ -590,9 +617,9 @@
         </button>
       </div>
       <form id="track-order-form" class="flex flex-col gap-3">
-        <label class="font-bold text-xs text-muted-on-dark">أدخل رقم الطلب (مثال: ARK-123456):</label>
+        <label class="font-bold text-xs text-muted-on-dark">أدخل رقم الطلب (مثال: RF-123456):</label>
         <div class="flex gap-2">
-          <input id="track-order-input" type="text" dir="ltr" required placeholder="ARK-XXXXXX" class="flex-1 rounded-xl bg-obsidian border border-outline-dark px-3.5 py-2.5 font-mono font-bold text-sm text-pure-white text-left">
+          <input id="track-order-input" type="text" dir="ltr" required placeholder="RF-XXXXXX" class="flex-1 rounded-xl bg-obsidian border border-outline-dark px-3.5 py-2.5 font-mono font-bold text-sm text-pure-white text-left">
           <button type="submit" class="px-5 py-2.5 rounded-xl gold-gradient-btn font-black text-sm">بحث</button>
         </div>
       </form>

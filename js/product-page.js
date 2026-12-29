@@ -64,7 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
       state.size = found.defaultSize || found.sizes?.[0] || "M";
       state.qty = 1;
 
-      document.title = `${found.name} — ARKAN | أركان`;
+      document.title = `${found.name} — RAOUF Store`;
       trackEvent("view_item", {
         currency: "EGP",
         value: found.price,
@@ -155,7 +155,7 @@ function renderProductDetailView() {
   const waBtn = document.getElementById("pd-whatsapp-order-btn");
   if (waBtn) {
     const waTarget = toEgyptWhatsAppNumber(storeSettings.whatsappNumber || OWNER_WHATSAPP_INTL);
-    const msg = `مرحباً أركان، أريد طلب:\n*${p.name}*\nاللون: ${state.colorName}\nالمقاس: ${state.size}\nالعدد: ${state.qty}\nالسعر: ${formatPriceEGP(p.price * state.qty)}`;
+    const msg = `مرحباً RAOUF Store، أريد طلب:\n*${p.name}*\nاللون: ${state.colorName}\nالمقاس: ${state.size}\nالعدد: ${state.qty}\nالسعر: ${formatPriceEGP(p.price * state.qty)}`;
     waBtn.href = `https://wa.me/${waTarget}?text=${encodeURIComponent(msg)}`;
   }
 

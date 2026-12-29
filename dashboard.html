@@ -3,23 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>لوحة التحكم (Dashboard) — ARKAN | أركان</title>
+  <title>لوحة التحكم (Dashboard) — RAOUF Store</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=JetBrains+Mono:wght@600;700&family=Montserrat:ital,wght@0,800;0,900;1,900&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
 
-  <!-- Load Tailwind CDN FIRST, then custom config so classes work 100% -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script src="js/tailwind-config.js"></script>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body class="bg-obsidian text-pure-white antialiased min-h-screen pb-12">
 
-  <!-- Precision 3-Column Mobile-First Header -->
+  <!-- Precision 3-Column Header with RAOUF STORE Signature Logo -->
   <header class="sticky top-0 z-40 bg-obsidian/95 backdrop-blur border-b border-outline-dark">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 header-three-grid">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 h-16 sm:h-20 header-three-grid">
       <!-- Right Zone: Back to Store -->
       <div class="zone-right">
         <a href="index.html" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-charcoal-slate border border-outline-dark hover:border-bronze-gold text-xs font-extrabold text-pure-white">
@@ -28,15 +27,26 @@
         </a>
       </div>
 
-      <!-- Center Zone: Brand Dashboard Title (Dead-Center) -->
+      <!-- Center Zone: RAOUF STORE Signature Logo -->
       <div class="zone-center">
-        <a href="dashboard.html" class="flex flex-col items-center">
-          <span class="font-black text-lg sm:text-xl text-pure-white leading-tight">أركان · Dashboard</span>
-          <span dir="ltr" class="font-mono text-[11px] text-bronze-gold font-bold">01023403147</span>
+        <a href="dashboard.html" class="raouf-brand-link" aria-label="RAOUF Store Dashboard">
+          <span class="raouf-emblem" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+              <path d="M8 6H19.5C23.4 6 26 8.3 26 11.8C26 14.6 24.2 16.7 21.2 17.4L26.5 26H21.1L16.4 17.8H12.6V26H8V6ZM12.6 14H18.7C20.4 14 21.4 13.1 21.4 11.8C21.4 10.5 20.4 9.7 18.7 9.7H12.6V14Z" fill="#D4AF61"/>
+              <path d="M4.8 26L9.2 18.5H6L3 26H4.8Z" fill="#B01E38"/>
+            </svg>
+          </span>
+          <span class="raouf-wordmark-wrap">
+            <span class="raouf-wordmark-main">RAOUF</span>
+            <span class="raouf-wordmark-sub">
+              <span class="raouf-wordmark-bar"></span>
+              <span class="raouf-wordmark-store">DASHBOARD</span>
+            </span>
+          </span>
         </a>
       </div>
 
-      <!-- Left Zone: Sync / WhatsApp Direct -->
+      <!-- Left Zone: Sync -->
       <div class="zone-left">
         <button id="seed-firebase-btn" type="button" class="inline-flex items-center gap-1 px-3 py-2 rounded-full gold-gradient-btn text-xs font-black">
           <span class="material-symbols-outlined text-base">sync</span>
@@ -48,7 +58,6 @@
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col gap-6">
 
-    <!-- Top Connection & Owner WhatsApp Status Bar -->
     <div class="rounded-2xl bg-charcoal-slate border border-outline-dark p-4 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <div id="admin-fb-status-badge"></div>
@@ -61,26 +70,21 @@
       </div>
     </div>
 
-    <!-- Firestore Rules Helper (Shows only if rules need 1-time activation) -->
     <div id="admin-rules-alert" hidden class="rounded-2xl bg-charcoal-slate border-2 border-bronze-gold p-4 sm:p-5 flex flex-col gap-3">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="text-right">
           <h2 class="font-extrabold text-base text-pure-white">تفعيل حفظ الطلبات السحابية في Firebase</h2>
-          <p class="font-semibold text-xs text-muted-on-dark mt-0.5">انسخ القواعد التالية والصقها في تبويب <strong class="text-bronze-gold">Firestore Rules</strong> داخل حسابك في Firebase لتفعيل القراءة والكتابة لكل الأجهزة:</p>
+          <p class="font-semibold text-xs text-muted-on-dark mt-0.5">انسخ القواعد التالية والصقها في تبويب <strong class="text-bronze-gold">Firestore Rules</strong> داخل حسابك في Firebase:</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button id="copy-rules-btn" type="button" class="px-4 py-2 rounded-xl gold-gradient-btn text-xs font-black">
-            نسخ القواعد
-          </button>
-          <a href="https://console.firebase.google.com/project/raouf-662e3/firestore/rules" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-obsidian border border-outline-dark text-xs font-extrabold">
-            فتح Firebase
-          </a>
+          <button id="copy-rules-btn" type="button" class="px-4 py-2 rounded-xl gold-gradient-btn text-xs font-black">نسخ القواعد</button>
+          <a href="https://console.firebase.google.com/project/raouf-662e3/firestore/rules" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-obsidian border border-outline-dark text-xs font-extrabold">فتح Firebase</a>
         </div>
       </div>
       <pre id="firestore-rules-code" dir="ltr" class="rounded-xl bg-obsidian border border-outline-dark p-3 font-mono text-[11px] text-warm-sand overflow-x-auto text-left"></pre>
     </div>
 
-    <!-- Mobile-Optimized KPI Summary Grid -->
+    <!-- KPI Grid -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
       <div class="rounded-2xl bg-charcoal-slate border border-outline-dark p-4 text-center">
         <span class="font-bold text-xs text-muted-on-dark block">طلبات العملاء</span>
@@ -100,7 +104,7 @@
       </div>
     </section>
 
-    <!-- Mobile 2x2 Grid / Desktop Flex Navigation Tabs (Zero Clipping!) -->
+    <!-- Mobile 2x2 Grid / Desktop Flex Navigation Tabs -->
     <div class="grid grid-cols-2 sm:flex items-center gap-2 border-b border-outline-dark pb-4">
       <button type="button" data-admin-tab="orders" class="justify-center px-4 py-2.5 rounded-xl sm:rounded-full gold-gradient-btn font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
         <span>طلبات العملاء</span>
@@ -118,20 +122,17 @@
       </button>
     </div>
 
-    <!-- PANEL 1: CUSTOMER ORDERS -->
     <section data-admin-panel="orders" class="flex flex-col gap-4">
       <div id="admin-orders-container" class="flex flex-col gap-4"></div>
     </section>
 
-    <!-- PANEL 2: CUSTOMER CONTACT MESSAGES -->
     <section data-admin-panel="messages" hidden class="flex flex-col gap-4">
       <div id="admin-messages-container" class="flex flex-col gap-3"></div>
     </section>
 
-    <!-- PANEL 3: PRODUCTS MANAGEMENT -->
     <section data-admin-panel="products" hidden class="flex flex-col gap-4">
       <div class="flex items-center justify-between">
-        <h2 class="font-extrabold text-lg text-pure-white">إدارة المنتجات والأسعار (EGP)</h2>
+        <h2 class="font-extrabold text-lg text-pure-white">منتجات RAOUF Store (EGP)</h2>
         <button id="add-new-product-btn" type="button" class="inline-flex items-center gap-1 px-4 py-2.5 rounded-full gold-gradient-btn text-xs font-black">
           <span class="material-symbols-outlined text-base">add</span>
           <span>إضافة منتج</span>
@@ -140,7 +141,6 @@
       <div id="admin-products-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
     </section>
 
-    <!-- PANEL 4: STORE & WHATSAPP SETTINGS -->
     <section data-admin-panel="settings" hidden>
       <form id="admin-settings-form" class="max-w-xl rounded-2xl bg-charcoal-slate border border-outline-dark p-5 flex flex-col gap-4">
         <h2 class="font-extrabold text-lg text-pure-white border-b border-outline-dark pb-2.5">إعدادات الواتساب والتوصيل والدفع</h2>

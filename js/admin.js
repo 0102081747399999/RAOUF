@@ -345,7 +345,7 @@ function renderAdminMessagesList() {
     .map((m) => {
       const custWa = toEgyptWhatsAppNumber(m.phone);
       const replyUrl = `https://wa.me/${custWa}?text=${encodeURIComponent(
-        `مرحباً ${m.name}، معك متجر أركان (${OWNER_PHONE_DISPLAY}) بخصوص رسالتك: "${m.message}"`
+        `مرحباً ${m.name}، معك RAOUF Store (${OWNER_PHONE_DISPLAY}) بخصوص رسالتك: "${m.message}"`
       )}`;
       return `
         <div class="rounded-2xl bg-charcoal-slate border border-outline-dark p-4 flex flex-col gap-3">

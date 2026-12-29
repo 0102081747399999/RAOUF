@@ -1,5 +1,5 @@
 /**
- * ARKAN | أركان — Sportswear Catalog, Reviews & Store Settings
+ * RAOUF STORE — Sportswear Catalog, Reviews & Store Settings
  * Owner Phone & WhatsApp: 01023403147
  */
 
@@ -7,7 +7,7 @@ export const OWNER_PHONE_DISPLAY = "01023403147";
 export const OWNER_WHATSAPP_INTL = "201023403147";
 
 export const DEFAULT_STORE_SETTINGS = {
-  storeName: "ARKAN | أركان",
+  storeName: "RAOUF Store",
   storePhone: "01023403147",
   vodafoneCashNumber: "01023403147",
   whatsappNumber: "201023403147",
@@ -15,7 +15,7 @@ export const DEFAULT_STORE_SETTINGS = {
   freeShippingThreshold: 1500,
   bundleDiscountPercent: 15,
   deliveryPromise: "توصيل سريع لباب البيت لجميع المحافظات خلال 24 - 48 ساعة",
-  announcementText: "توصيل سريع لجميع المحافظات · شحن مجاني للطلبات فوق 1,500 EGP · واتساب: 01023403147"
+  announcementText: "RAOUF Store · توصيل سريع لجميع المحافظات · شحن مجاني فوق 1,500 EGP · واتساب: 01023403147"
 };
 
 export const SEED_REVIEWS = [
@@ -23,21 +23,21 @@ export const SEED_REVIEWS = [
     id: "rev-1",
     name: "أحمد طارق — القاهرة",
     rating: 5,
-    comment: "خامة التيشيرت الأحمر والشورت المخطط فخمة جداً ومظبوطة في اللبس، والتوصيل وصلني تاني يوم لباب البيت.",
-    itemBought: "تيشيرت أركان برو + شورت مخطط"
+    comment: "خامة التيشيرت الأحمر والشورت المخطط من RAOUF Store فخمة جداً ومظبوطة في اللبس، والتوصيل وصلني تاني يوم.",
+    itemBought: "تيشيرت RAOUF برو + شورت مخطط"
   },
   {
     id: "rev-2",
     name: "مريم خالد — الإسكندرية",
     rating: 5,
-    comment: "الليجنز الكومبريشن مريح جداً ومش شفاف نهائي في التمرين، والمقاس طلع مضبوط بالمللي على حاسبة المقاسات.",
+    comment: "الليجنز الكومبريشن مريح جداً ومش شفاف نهائي في التمرين، والمقاس طلع مضبوط بالمللي.",
     itemBought: "ليجنز سكالبت الضاغط"
   },
   {
     id: "rev-3",
     name: "عمر الشناوي — المنصورة",
     rating: 5,
-    comment: "تعامل راقي جداً وسرعة في الرد على الواتساب، الخامة تنافس البراندات العالمية وبسعر ممتاز.",
+    comment: "ستور محترم جداً وسرعة في الرد على الواتساب، الخامة تنافس البراندات العالمية وبسعر ممتاز.",
     itemBought: "تيشيرت ساند ستريت البيج"
   }
 ];
@@ -46,8 +46,8 @@ export const SEED_PRODUCTS = [
   // ======================== 1. قسم التيشيرتات الرياضية ========================
   {
     id: "arkan-pro-tee",
-    sku: "ARK-TEE-01",
-    name: "تيشيرت أركان برو الأدائي",
+    sku: "RF-TEE-01",
+    name: "تيشيرت RAOUF برو الأدائي",
     subtitle: "تهوية ليزرية · خامة باردة سريعة الجفاف",
     description:
       "مصمم للتمارين عالية الشدة بألياف تقنية طاردة للعرق ومسام تهوية دقيقة تحافظ على برودة الجسم وثبات اللون حتى مع الغسيل المتكرر.",
@@ -68,7 +68,7 @@ export const SEED_PRODUCTS = [
     image: "images/image_2.png",
     gallery: ["images/image_2.png", "images/image_1.png", "images/image_3.png", "images/image_4.png"],
     colors: [
-      { name: "أحمر داكن", hex: "#9E1B32", swatchClass: "bg-crimson-accent", image: "images/image_2.png", imgVariantClass: "img-variant-crimson" },
+      { name: "أحمر داكن", hex: "#B01E38", swatchClass: "bg-crimson-accent", image: "images/image_2.png", imgVariantClass: "img-variant-crimson" },
       { name: "زيتي غامق", hex: "#3D4A30", swatchClass: "bg-olive-badge", image: "images/image_4.png", imgVariantClass: "" },
       { name: "بيج رملي", hex: "#EAE0D5", swatchClass: "bg-warm-sand", image: "images/image_3.png", imgVariantClass: "img-variant-beige" },
       { name: "أبيض نقي", hex: "#FFFFFF", swatchClass: "bg-pure-white", image: "images/image_3.png", imgVariantClass: "img-variant-white" }
@@ -76,8 +76,8 @@ export const SEED_PRODUCTS = [
   },
   {
     id: "sand-street-tee",
-    sku: "ARK-TEE-02",
-    name: "تيشيرت ساند ستريت الفاخر",
+    sku: "RF-TEE-02",
+    name: "تيشيرت ساند ستريت — بيج",
     subtitle: "قطن تقني ثقيل · قصة عصرية بخط كتف أبيض",
     description:
       "يجمع بين فخامة الإطلالة اليومية وأداء الجيم بفضل نسيج القطن التقني المزدوج الذي يمنح ملمساً ناعماً وشكلاً متماسكاً مع تفاصيل خطوط الكتف البيضاء.",
@@ -100,13 +100,13 @@ export const SEED_PRODUCTS = [
     colors: [
       { name: "بيج رملي", hex: "#EAE0D5", swatchClass: "bg-warm-sand", image: "images/image_3.png", imgVariantClass: "img-variant-beige" },
       { name: "أبيض نقي", hex: "#FFFFFF", swatchClass: "bg-pure-white", image: "images/image_3.png", imgVariantClass: "img-variant-white" },
-      { name: "أسود فحمي", hex: "#0F1115", swatchClass: "bg-obsidian", image: "images/image_3.png", imgVariantClass: "img-variant-black" },
-      { name: "أحمر داكن", hex: "#9E1B32", swatchClass: "bg-crimson-accent", image: "images/image_2.png", imgVariantClass: "img-variant-crimson" }
+      { name: "أسود فحمي", hex: "#0B0D11", swatchClass: "bg-obsidian", image: "images/image_3.png", imgVariantClass: "img-variant-black" },
+      { name: "أحمر داكن", hex: "#B01E38", swatchClass: "bg-crimson-accent", image: "images/image_2.png", imgVariantClass: "img-variant-crimson" }
     ]
   },
   {
     id: "olive-compression-tee",
-    sku: "ARK-TEE-03",
+    sku: "RF-TEE-03",
     name: "تيشيرت كومبريشن — زيتي غامق",
     subtitle: "دعم عضلي متوازن · خياطة مسطحة مريحة",
     description:
@@ -131,17 +131,17 @@ export const SEED_PRODUCTS = [
     gallery: ["images/image_4.png", "images/image_1.png", "images/image_2.png"],
     colors: [
       { name: "زيتي غامق", hex: "#3D4A30", swatchClass: "bg-olive-badge", image: "images/image_4.png", imgVariantClass: "" },
-      { name: "أسود فحمي", hex: "#0F1115", swatchClass: "bg-obsidian", image: "images/image_3.png", imgVariantClass: "img-variant-black" },
+      { name: "أسود فحمي", hex: "#0B0D11", swatchClass: "bg-obsidian", image: "images/image_3.png", imgVariantClass: "img-variant-black" },
       { name: "أبيض نقي", hex: "#FFFFFF", swatchClass: "bg-pure-white", image: "images/image_3.png", imgVariantClass: "img-variant-white" },
-      { name: "أحمر داكن", hex: "#9E1B32", swatchClass: "bg-crimson-accent", image: "images/image_2.png", imgVariantClass: "img-variant-crimson" }
+      { name: "أحمر داكن", hex: "#B01E38", swatchClass: "bg-crimson-accent", image: "images/image_2.png", imgVariantClass: "img-variant-crimson" }
     ]
   },
 
   // ======================== 2. قسم الشورتات المخططة جانبياً ========================
   {
     id: "arkan-striped-white",
-    sku: "ARK-SHT-01",
-    name: "شورت أركان المخطط — خط أبيض",
+    sku: "RF-SHT-01",
+    name: "شورت RAOUF المخطط — خط أبيض",
     subtitle: "أسود فحمي بشريط جانبي مزدوج وجيوب بسحاب خفي",
     description:
       "شورت رياضي فاخر بخطوط جانبية محاكة بدقة عالية وتباين بصري حاد بين الأسود الفحمي والأبيض والبيج مع جيوب بسحاب لحفظ الهاتف والمفاتيح.",
@@ -162,13 +162,13 @@ export const SEED_PRODUCTS = [
     image: "images/image_5.png",
     gallery: ["images/image_5.png", "images/image_4.png", "images/image_1.png"],
     colors: [
-      { name: "أسود / خط أبيض", hex: "#0F1115", swatchClass: "swatch-striped-black-white", image: "images/image_5.png", imgVariantClass: "" },
+      { name: "أسود / خط أبيض", hex: "#0B0D11", swatchClass: "swatch-striped-black-white", image: "images/image_5.png", imgVariantClass: "" },
       { name: "أسود / خط بيج", hex: "#D4C5B4", swatchClass: "swatch-striped-black-beige", image: "images/image_5.png", imgVariantClass: "" }
     ]
   },
   {
     id: "sand-striped-beige",
-    sku: "ARK-SHT-02",
+    sku: "RF-SHT-02",
     name: "شورت ساند المخطط — خط بيج",
     subtitle: "نسيج مرن خفيف ببطانة مريحة وخياطة مقواة",
     description:
@@ -198,8 +198,8 @@ export const SEED_PRODUCTS = [
   // ======================== 3. قسم الاستريتشات والملابس الضاغطة ========================
   {
     id: "sculpt-leggings-womens",
-    sku: "ARK-LEG-01",
-    name: "ليجنز سكالبت الضاغط عالي الخصر",
+    sku: "RF-LEG-01",
+    name: "ليجنز RAOUF سكالبت عالي الخصر",
     subtitle: "دعم عالي 5/5 · مرونة رباعية · غير شفاف",
     description:
       "استريتش حريمي نحتي عالي الخصر يمنح ثباتاً كاملاً ودعماً متدرجاً بدون أي شفافية أثناء التمرين، بملمس حريري مطفي يمتص الرطوبة فوراً.",
@@ -222,13 +222,13 @@ export const SEED_PRODUCTS = [
     image: "images/image_6.png",
     gallery: ["images/image_6.png", "images/image_1.png"],
     colors: [
-      { name: "أسود فحمي", hex: "#0F1115", swatchClass: "bg-obsidian", image: "images/image_6.png", imgVariantClass: "" },
+      { name: "أسود فحمي", hex: "#0B0D11", swatchClass: "bg-obsidian", image: "images/image_6.png", imgVariantClass: "" },
       { name: "زيتي غامق", hex: "#3D4A30", swatchClass: "bg-olive-badge", image: "images/image_1.png", imgVariantClass: "" }
     ]
   },
   {
     id: "aero-womens-striped-set",
-    sku: "ARK-LEG-02",
+    sku: "RF-LEG-02",
     name: "طقم استريتش أيرو المخطط + توب",
     subtitle: "دعم عالي 5/5 · خطوط جانبية بيضاء انسيابية",
     description:
@@ -253,12 +253,12 @@ export const SEED_PRODUCTS = [
     gallery: ["images/image_1.png", "images/image_6.png"],
     colors: [
       { name: "زيتي وأسود مخطط", hex: "#3D4A30", swatchClass: "bg-olive-badge", image: "images/image_1.png", imgVariantClass: "" },
-      { name: "أسود فحمي كامل", hex: "#0F1115", swatchClass: "bg-obsidian", image: "images/image_6.png", imgVariantClass: "" }
+      { name: "أسود فحمي كامل", hex: "#0B0D11", swatchClass: "bg-obsidian", image: "images/image_6.png", imgVariantClass: "" }
     ]
   },
   {
     id: "pro-mens-compression-tights",
-    sku: "ARK-LEG-03",
+    sku: "RF-LEG-03",
     name: "استريتش كومبريشن شبابي للتمارين",
     subtitle: "دعم عضلي 4/5 · مثالي للجري والحديد",
     description:
@@ -282,8 +282,8 @@ export const SEED_PRODUCTS = [
     image: "images/image_1.png",
     gallery: ["images/image_1.png", "images/image_4.png"],
     colors: [
-      { name: "أسود / خط أبيض", hex: "#0F1115", swatchClass: "swatch-striped-black-white", image: "images/image_1.png", imgVariantClass: "" },
-      { name: "أسود فحمي", hex: "#1A1D24", swatchClass: "bg-charcoal-slate", image: "images/image_4.png", imgVariantClass: "" }
+      { name: "أسود / خط أبيض", hex: "#0B0D11", swatchClass: "swatch-striped-black-white", image: "images/image_1.png", imgVariantClass: "" },
+      { name: "أسود فحمي", hex: "#151821", swatchClass: "bg-charcoal-slate", image: "images/image_4.png", imgVariantClass: "" }
     ]
   }
 ];

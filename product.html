@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>تفاصيل المنتج — ARKAN | أركان</title>
+  <title>تفاصيل المنتج — RAOUF Store</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=JetBrains+Mono:wght@600;700&family=Montserrat:ital,wght@0,800;0,900;1,900&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
 
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -16,14 +16,13 @@
 </head>
 <body class="bg-obsidian text-pure-white antialiased selection:bg-bronze-gold selection:text-obsidian">
 
-  <!-- Top Bar -->
   <div class="bg-charcoal-slate border-b border-outline-dark px-3 py-2 text-center">
     <p id="top-announcement-text" class="font-extrabold text-[11px] sm:text-xs text-warm-sand">
-      توصيل سريع لباب البيت لجميع المحافظات · واتساب خدمة العملاء: 01023403147
+      RAOUF Store · توصيل سريع لجميع المحافظات · واتساب خدمة العملاء: 01023403147
     </p>
   </div>
 
-  <!-- Precision 3-Column Header -->
+  <!-- Precision 3-Column Header with RAOUF STORE Signature Logo -->
   <header class="sticky top-0 z-40 bg-obsidian/95 backdrop-blur border-b border-outline-dark">
     <div class="max-w-7xl mx-auto px-3.5 sm:px-6 h-16 sm:h-20 header-three-grid">
       <!-- Right: Cart -->
@@ -35,14 +34,22 @@
         </button>
       </div>
 
-      <!-- Center: Brand -->
+      <!-- Center: RAOUF STORE Signature Logo -->
       <div class="zone-center">
-        <a href="index.html" class="inline-flex items-center gap-2">
-          <span class="w-9 h-9 rounded-xl gold-gradient-btn flex items-center justify-center font-black text-lg">أ</span>
-          <div class="flex flex-col items-center leading-none">
-            <span class="font-black text-xl text-pure-white">أركان</span>
-            <span dir="ltr" class="font-mono text-[10px] font-bold text-bronze-gold tracking-[0.2em]">ARKAN</span>
-          </div>
+        <a href="index.html" class="raouf-brand-link" aria-label="RAOUF Store">
+          <span class="raouf-emblem" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+              <path d="M8 6H19.5C23.4 6 26 8.3 26 11.8C26 14.6 24.2 16.7 21.2 17.4L26.5 26H21.1L16.4 17.8H12.6V26H8V6ZM12.6 14H18.7C20.4 14 21.4 13.1 21.4 11.8C21.4 10.5 20.4 9.7 18.7 9.7H12.6V14Z" fill="#D4AF61"/>
+              <path d="M4.8 26L9.2 18.5H6L3 26H4.8Z" fill="#B01E38"/>
+            </svg>
+          </span>
+          <span class="raouf-wordmark-wrap">
+            <span class="raouf-wordmark-main">RAOUF</span>
+            <span class="raouf-wordmark-sub">
+              <span class="raouf-wordmark-bar"></span>
+              <span class="raouf-wordmark-store">STORE</span>
+            </span>
+          </span>
         </a>
       </div>
 
@@ -60,13 +67,12 @@
     <section class="hero-luxury-bg py-8 sm:py-12">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col gap-6">
         <nav class="flex items-center gap-2 text-xs font-extrabold text-muted-on-dark">
-          <a href="index.html" class="hover:text-bronze-gold">المتجر</a>
+          <a href="index.html" class="hover:text-bronze-gold">RAOUF Store</a>
           <span>/</span>
           <span id="pd-breadcrumb-name" class="text-warm-sand">تفاصيل القطعة</span>
         </nav>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-          <!-- Clean Gallery Column -->
           <div class="lg:col-span-6 flex flex-col gap-3">
             <div id="pd-zoom-wrap" class="zoom-preview-container rounded-2xl overflow-hidden bg-charcoal-slate luxury-gold-border">
               <img id="pd-main-image" src="images/image_2.png" alt="صورة المنتج" class="w-full h-[390px] md:h-[520px] object-cover">
@@ -74,14 +80,13 @@
             <div id="pd-gallery-thumbs" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
           </div>
 
-          <!-- Configuration Column -->
           <div class="lg:col-span-6 flex flex-col gap-4 text-right">
             <div class="flex items-center justify-between">
               <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-charcoal-slate border border-outline-dark text-xs font-extrabold text-bronze-gold">
                 <span class="material-symbols-outlined text-base">local_shipping</span>
                 <span>توصيل لباب البيت (24 - 48 ساعة)</span>
               </span>
-              <span id="pd-sku" dir="ltr" class="font-mono text-xs font-bold text-muted-on-dark">ARK-001</span>
+              <span id="pd-sku" dir="ltr" class="font-mono text-xs font-bold text-muted-on-dark">RF-001</span>
             </div>
 
             <div class="flex flex-col gap-1.5">
@@ -92,15 +97,13 @@
               </div>
             </div>
 
-            <p id="pd-description" class="font-bold text-sm text-muted-on-dark leading-relaxed"></p>
+            <p id="pd-description" class="font-bold text-sm text-pure-white/85 leading-relaxed"></p>
 
-            <!-- Color Swatches -->
             <div class="flex flex-col gap-2.5 border-t border-outline-dark pt-4">
               <span class="font-extrabold text-sm text-muted-on-dark">اللون المختار: <strong id="pd-selected-color" class="text-pure-white"></strong></span>
               <div id="pd-swatches" class="flex items-center gap-3"></div>
             </div>
 
-            <!-- Sizes -->
             <div class="flex flex-col gap-2.5">
               <div class="flex items-center justify-between">
                 <span class="font-extrabold text-sm text-muted-on-dark">المقاس:</span>
@@ -109,7 +112,6 @@
               <div id="pd-sizes" class="flex flex-wrap gap-2"></div>
             </div>
 
-            <!-- Quantity & Add to Cart + WhatsApp Order -->
             <div class="flex flex-col gap-2.5 pt-2">
               <div class="flex items-center gap-3">
                 <div class="inline-flex items-center rounded-full bg-charcoal-slate border border-outline-dark px-2 py-1" dir="ltr">
@@ -153,7 +155,6 @@
       </div>
     </section>
 
-    <!-- Size Calculator -->
     <section id="pd-size-guide-section" class="bg-warm-sand text-obsidian py-12 border-t border-outline-light">
       <div class="max-w-3xl mx-auto px-4 sm:px-6">
         <div class="rounded-2xl bg-obsidian text-pure-white p-5 sm:p-6 flex flex-col gap-4 luxury-gold-border">
@@ -178,17 +179,16 @@
       </div>
     </section>
 
-    <!-- Related -->
     <section class="bg-pure-white text-obsidian py-12">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col gap-6">
-        <h2 class="font-black text-2xl text-center text-obsidian">قطع أخرى من تشكيلة أركان</h2>
+        <h2 class="font-black text-2xl text-center text-obsidian">قطع أخرى من RAOUF Store</h2>
         <div id="pd-related-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-5"></div>
       </div>
     </section>
   </main>
 
   <footer class="bg-obsidian text-pure-white border-t border-outline-dark py-8 text-center text-xs font-bold text-muted-on-dark">
-    <span>ARKAN | أركان · خدمة العملاء والواتساب: </span>
+    <span>RAOUF Store · خدمة العملاء والواتساب: </span>
     <a href="tel:01023403147" dir="ltr" class="text-bronze-gold font-black">01023403147</a>
     <span> · </span>
     <a href="dashboard.html" class="text-bronze-gold underline">Dashboard</a>

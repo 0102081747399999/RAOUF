@@ -30,12 +30,12 @@ import {
   OWNER_WHATSAPP_INTL
 } from "./seed-data.js";
 
-const CART_STORAGE_KEY = "arkan_cart_v2";
-const VISITOR_ID_KEY = "arkan_visitor_id_v1";
-const PENDING_ORDERS_KEY = "arkan_pending_orders_v2";
-const PENDING_MESSAGES_KEY = "arkan_pending_messages_v1";
-const LOCAL_PRODUCTS_CACHE_KEY = "arkan_products_cache_v2";
-const LOCAL_SETTINGS_CACHE_KEY = "arkan_settings_cache_v2";
+const CART_STORAGE_KEY = "raouf_cart_v3";
+const VISITOR_ID_KEY = "raouf_visitor_id_v1";
+const PENDING_ORDERS_KEY = "raouf_pending_orders_v3";
+const PENDING_MESSAGES_KEY = "raouf_pending_messages_v2";
+const LOCAL_PRODUCTS_CACHE_KEY = "raouf_products_cache_v3";
+const LOCAL_SETTINGS_CACHE_KEY = "raouf_settings_cache_v3";
 
 let firebaseStatus = "connecting";
 let lastFirebaseError = null;
@@ -489,7 +489,7 @@ export function buildOrderToOwnerWhatsAppUrl(order, ownerWa = OWNER_WHATSAPP_INT
       : "الدفع عند الاستلام (COD)";
 
   const text = [
-    `*طلب جديد من متجر أركان | ARKAN*`,
+    `*طلب جديد من متجر RAOUF Store*`,
     `رقم الطلب: *${order.orderNumber}*`,
     `──────────────`,
     `*العميل:* ${order.customerName}`,
@@ -522,12 +522,12 @@ export function buildOwnerToCustomerWhatsAppUrl(order) {
     pending: "تم استلام طلبك وجاري تجهيزه",
     confirmed: "تم تأكيد طلبك وجاري تسليمه لشركة التوصيل",
     shipped: "طلبك خرج للتوصيل مع المندوب وسيصلك قريباً",
-    delivered: "تم تسليم طلبك بنجاح، نشكرك على ثقتك في أركان",
+    delivered: "تم تسليم طلبك بنجاح، نشكرك على ثقتك في RAOUF Store",
     cancelled: "بخصوص طلبك المسجل لدينا"
   };
 
   const text = [
-    `مرحباً *${order.customerName}*، معك خدمة عملاء متجر *أركان | ARKAN* (${OWNER_PHONE_DISPLAY}).`,
+    `مرحباً *${order.customerName}*، معك خدمة عملاء *RAOUF Store* (${OWNER_PHONE_DISPLAY}).`,
     `${statusMap[order.status] || "بخصوص طلبك"} رقم *${order.orderNumber}*.`,
     `العنوان: ${order.governorate} - ${order.address}`,
     `إجمالي الطلب: *${Number(order.total).toLocaleString("en-US")} EGP*`,
@@ -539,7 +539,7 @@ export function buildOwnerToCustomerWhatsAppUrl(order) {
 
 export async function submitOrderToFirebase(orderInput, receiptFile = null) {
   const randomCode = Math.floor(100000 + Math.random() * 900000);
-  const orderNumber = `ARK-${randomCode}`;
+  const orderNumber = `RF-${randomCode}`;
 
   let receiptUrl = null;
   let receiptPreviewDataUrl = null;

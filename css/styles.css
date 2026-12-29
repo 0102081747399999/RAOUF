@@ -1,20 +1,20 @@
 /* ==========================================================================
-   ARKAN | أركان — Luxury Fantasy Mobile-First Arabic RTL Stylesheet
-   Bold Cairo Typography · Precision 3-Zone Alignment · EGP Price Styling
+   RAOUF STORE — Luxury Sportswear E-Commerce Stylesheet
+   Crisp High-Contrast Athletic Identity · Custom Brand Lockup · Mobile & Desktop
    ========================================================================== */
 
 :root {
-  --color-obsidian: #0F1115;
-  --color-charcoal-slate: #1A1D24;
+  --color-obsidian: #0B0D11;
+  --color-charcoal-slate: #151821;
   --color-pure-white: #FFFFFF;
   --color-warm-sand: #EAE0D5;
   --color-sand-taupe: #D4C5B4;
-  --color-bronze-gold: #C5A059;
-  --color-gold-light: #E2C27D;
-  --color-crimson-accent: #9E1B32;
+  --color-bronze-gold: #D4AF61;
+  --color-gold-bright: #F2D388;
+  --color-crimson-accent: #B01E38;
   --color-olive-badge: #3D4A30;
   --color-surface-soft: #F7F1E8;
-  --color-outline-dark: #2A2E37;
+  --color-outline-dark: #262B36;
   --color-outline-light: #D5CCC0;
 
   --radius-card: 18px;
@@ -39,11 +39,11 @@ body {
   color: var(--color-pure-white);
   font-family: "Cairo", sans-serif !important;
   font-weight: 600;
-  line-height: 1.65;
+  line-height: 1.6;
   overflow-x: hidden;
 }
 
-h1, h2, h3, h4, .font-heavy {
+h1, h2, h3, h4 {
   font-family: "Cairo", sans-serif !important;
   font-weight: 800;
   letter-spacing: 0;
@@ -53,7 +53,6 @@ p, span, a, button, input, select, textarea, label {
   font-family: "Cairo", sans-serif;
 }
 
-/* Fix @tailwindcss/forms <select> dropdown arrow in RTL so it sits cleanly on the left */
 select {
   background-position: left 0.75rem center !important;
   padding-left: 2.25rem !important;
@@ -65,9 +64,7 @@ select {
 }
 
 /* Precision 3-Zone Header Grid:
-   Right (RTL start) = exact right
-   Center = mathematical dead-center
-   Left (RTL end) = exact left */
+   Right = Cart | Center = RAOUF STORE Logo | Left = Menu */
 .header-three-grid {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -90,14 +87,112 @@ select {
   text-align: left;
 }
 
-/* English Price Tag (EGP) — Always LTR, bold, crisp, unmistakable */
+/* ==========================================================================
+   RAOUF STORE — Signature Sportswear Logo Lockup
+   ========================================================================== */
+.raouf-brand-link {
+  direction: ltr;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  padding: 2px 4px;
+  border-radius: 14px;
+  transition: transform 180ms var(--ease-athletic);
+}
+
+.raouf-brand-link:hover {
+  transform: translateY(-1px);
+}
+
+.raouf-emblem {
+  width: 35px;
+  height: 35px;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #1E222D 0%, #0B0D11 100%);
+  border: 1.5px solid rgba(212, 175, 97, 0.55);
+  box-shadow:
+    0 6px 18px -4px rgba(212, 175, 97, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.raouf-emblem::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -60%;
+  width: 45%;
+  height: 200%;
+  background: linear-gradient(90deg, transparent, rgba(242, 211, 136, 0.25), transparent);
+  transform: rotate(25deg);
+}
+
+.raouf-wordmark-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
+}
+
+.raouf-wordmark-main {
+  font-family: "Montserrat", "Cairo", sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 1.18rem;
+  letter-spacing: 0.07em;
+  background: linear-gradient(180deg, #FFFFFF 20%, #E6DFD3 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-transform: uppercase;
+}
+
+.raouf-wordmark-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+}
+
+.raouf-wordmark-store {
+  font-family: "Montserrat", "Cairo", sans-serif;
+  font-weight: 800;
+  font-size: 0.62rem;
+  letter-spacing: 0.32em;
+  color: var(--color-bronze-gold);
+  text-transform: uppercase;
+}
+
+.raouf-wordmark-bar {
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--color-crimson-accent), var(--color-bronze-gold));
+}
+
+@media (min-width: 640px) {
+  .raouf-emblem {
+    width: 44px;
+    height: 44px;
+  }
+  .raouf-wordmark-main {
+    font-size: 1.55rem;
+  }
+}
+
+/* English Price Tag (EGP) */
 .price-egp {
   direction: ltr;
   unicode-bidi: isolate;
   display: inline-flex;
   align-items: baseline;
   gap: 4px;
-  font-family: "Cairo", sans-serif;
+  font-family: "Montserrat", "Cairo", sans-serif;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
@@ -105,29 +200,32 @@ select {
 }
 
 .price-egp .egp-code {
-  font-size: 0.78em;
+  font-size: 0.76em;
   font-weight: 800;
   opacity: 0.9;
 }
 
-/* Luxury Ambient Hero & Fantasy Card Glow */
+/* ==========================================================================
+   SLEEK ATHLETIC HERO & BUTTONS (Zero Washed-Out Look)
+   ========================================================================== */
 .hero-luxury-bg {
   background:
-    radial-gradient(circle at 50% 0%, rgba(197, 160, 89, 0.16) 0%, rgba(15, 17, 21, 0) 62%),
-    linear-gradient(180deg, #0F1115 0%, #14171E 100%);
+    radial-gradient(circle at 78% 22%, rgba(212, 175, 97, 0.14) 0%, rgba(11, 13, 17, 0) 52%),
+    radial-gradient(circle at 18% 75%, rgba(176, 30, 56, 0.13) 0%, rgba(11, 13, 17, 0) 50%),
+    linear-gradient(180deg, #0B0D11 0%, #12151D 100%);
 }
 
 .gold-gradient-btn {
-  background: linear-gradient(135deg, #D8B56A 0%, #C5A059 55%, #A9833C 100%);
-  color: #0F1115;
-  font-weight: 800;
-  box-shadow: 0 8px 24px -6px rgba(197, 160, 89, 0.42);
+  background: linear-gradient(135deg, #EDD08A 0%, #D4AF61 50%, #B38B3D 100%);
+  color: #0B0D11;
+  font-weight: 900;
+  box-shadow: 0 8px 22px -6px rgba(212, 175, 97, 0.48);
   transition: transform 160ms ease-out, box-shadow 160ms ease-out, filter 160ms ease-out;
 }
 
 .gold-gradient-btn:hover {
   filter: brightness(1.06);
-  box-shadow: 0 10px 28px -4px rgba(197, 160, 89, 0.55);
+  box-shadow: 0 12px 28px -4px rgba(212, 175, 97, 0.6);
 }
 
 .gold-gradient-btn:active {
@@ -135,10 +233,16 @@ select {
 }
 
 .luxury-gold-border {
-  border: 1px solid rgba(197, 160, 89, 0.32);
+  border: 1px solid rgba(212, 175, 97, 0.35);
 }
 
-/* Material Symbols RTL Alignment */
+.hero-frame-glow {
+  box-shadow:
+    0 20px 50px -15px rgba(0, 0, 0, 0.8),
+    0 0 0 1px rgba(212, 175, 97, 0.28);
+}
+
+/* Material Symbols */
 .material-symbols-outlined {
   display: inline-block;
   width: 1em;
@@ -151,7 +255,7 @@ select {
   user-select: none;
 }
 
-/* Product Card & Smooth Photo Presentation */
+/* Product Cards */
 .product-card {
   border-radius: var(--radius-card);
   transition: border-color 180ms ease-out, transform 200ms var(--ease-athletic), box-shadow 200ms ease-out;
@@ -159,6 +263,7 @@ select {
 
 .product-card:hover {
   border-color: var(--color-bronze-gold);
+  transform: translateY(-2px);
 }
 
 .product-card-light {
@@ -166,7 +271,7 @@ select {
 }
 
 .product-card-dark {
-  box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.55);
 }
 
 .product-img-wrap {
@@ -198,7 +303,7 @@ select {
   filter: none;
 }
 
-/* Color Swatches */
+/* Swatches */
 .swatch-btn {
   position: relative;
   cursor: pointer;
@@ -211,24 +316,24 @@ select {
 }
 
 .swatch-btn.is-active-light {
-  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #0F1115;
+  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #0B0D11;
 }
 
 .swatch-btn.is-active-dark {
-  box-shadow: 0 0 0 2px #1A1D24, 0 0 0 4px #C5A059;
+  box-shadow: 0 0 0 2px #151821, 0 0 0 4px #D4AF61;
 }
 
 .swatch-striped-black-white {
-  background: linear-gradient(135deg, #0F1115 60%, #FFFFFF 60%);
+  background: linear-gradient(135deg, #0B0D11 60%, #FFFFFF 60%);
 }
 .swatch-striped-black-beige {
-  background: linear-gradient(135deg, #0F1115 60%, #EAE0D5 60%);
+  background: linear-gradient(135deg, #0B0D11 60%, #EAE0D5 60%);
 }
 .swatch-striped-beige-black {
-  background: linear-gradient(135deg, #EAE0D5 60%, #0F1115 60%);
+  background: linear-gradient(135deg, #EAE0D5 60%, #0B0D11 60%);
 }
 .swatch-striped-white-black {
-  background: linear-gradient(135deg, #FFFFFF 60%, #0F1115 60%);
+  background: linear-gradient(135deg, #FFFFFF 60%, #0B0D11 60%);
 }
 
 /* Size Selector Pills */
@@ -249,7 +354,7 @@ select {
   border-color: var(--color-bronze-gold);
 }
 
-/* Slide-Over Drawers (Cart & Mobile Menu) */
+/* Slide-Over Drawers */
 .drawer-backdrop {
   opacity: 0;
   pointer-events: none;
@@ -270,16 +375,7 @@ select {
   transform: translateX(0);
 }
 
-.drawer-panel-right {
-  transform: translateX(100%);
-  transition: transform 260ms var(--ease-athletic);
-}
-
-.drawer-backdrop.is-open .drawer-panel-right {
-  transform: translateX(0);
-}
-
-/* Modal Backdrop */
+/* Modals */
 .modal-backdrop {
   opacity: 0;
   pointer-events: none;
@@ -306,7 +402,7 @@ input[type="range"].arkan-range {
   appearance: none;
   height: 7px;
   border-radius: 9999px;
-  background: #2A2E37;
+  background: #262B36;
   outline: none;
 }
 
@@ -336,12 +432,10 @@ input[type="range"].arkan-range::-webkit-slider-thumb {
   transform: scale(1.7);
 }
 
-/* Floating WhatsApp Pulse */
 .wa-float-shadow {
   box-shadow: 0 8px 24px rgba(37, 211, 102, 0.38);
 }
 
-/* Hide horizontal scrollbar on mobile category chips */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

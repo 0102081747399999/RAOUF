@@ -595,7 +595,7 @@ function initReviewsAndContactSection() {
         });
 
         const waTarget = toEgyptWhatsAppNumber(storeSettings.whatsappNumber || OWNER_WHATSAPP_INTL);
-        const waText = `*رسالة جديدة لمتجر أركان*\n*الاسم:* ${name}\n*الموبايل:* ${phone}\n*الرسالة:* ${message}`;
+        const waText = `*رسالة جديدة لمتجر RAOUF Store*\n*الاسم:* ${name}\n*الموبايل:* ${phone}\n*الرسالة:* ${message}`;
         const waUrl = `https://wa.me/${waTarget}?text=${encodeURIComponent(waText)}`;
 
         contactForm.reset();
