@@ -1,18 +1,21 @@
 /**
- * ARKAN | أركان — Main Storefront Controller (index.html)
- * Renders live products from Firebase Firestore, interactive swatches, size finder,
- * Complete the Look bundle, category filtering, and quick-view product modal.
+ * ARKAN | أركان — Main Luxury Mobile-First Storefront Controller (index.html)
+ * Bold Arabic Typography · Clean Uncluttered Photos · EGP Prices · Reviews & Contact to Firebase/WhatsApp
  */
 import {
   subscribeToProducts,
   subscribeToSettings,
-  subscribeToFirebaseStatus,
+  subscribeToReviews,
+  submitCustomerMessageToFirebase,
   addItemToCart,
-  getCachedSettings
+  getCachedSettings,
+  toEgyptWhatsAppNumber
 } from "./data-service.js";
+import { OWNER_PHONE_DISPLAY, OWNER_WHATSAPP_INTL } from "./seed-data.js";
 import {
   initSharedCartAndTracking,
-  formatPriceAr,
+  formatPriceEGP,
+  formatPriceHTML,
   calculateRecommendedSize,
   showToast
 } from "./cart-drawer.js";
@@ -24,17 +27,15 @@ let globalRecommendedSize = null;
 let storeSettings = getCachedSettings();
 let cartController = null;
 
-// Track currently selected color & size per product card
 const cardSelections = new Map();
 
 document.addEventListener("DOMContentLoaded", () => {
   cartController = initSharedCartAndTracking();
-  initMobileNav();
-  initFirebaseStatusIndicator();
   initCategoryFilterControls();
   initSizeFinderWidget();
   initMacroZoomShowcase();
   initQuickViewModal();
+  initReviewsAndContactSection();
 
   subscribeToSettings((settings) => {
     storeSettings = settings;
@@ -49,49 +50,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /* ============================================================================
-   1. FIREBASE LIVE STATUS PILL & MOBILE MENU
-   ============================================================================ */
-
-function initFirebaseStatusIndicator() {
-  const dot = document.getElementById("firebase-live-dot");
-  const text = document.getElementById("firebase-live-text");
-  if (!dot || !text) return;
-
-  subscribeToFirebaseStatus(({ status }) => {
-    if (status === "connected") {
-      dot.className = "inline-block w-2 h-2 rounded-full bg-emerald-400";
-      text.textContent = "متصل بـ Firebase";
-    } else if (status === "rules_needed") {
-      dot.className = "inline-block w-2 h-2 rounded-full bg-bronze-gold";
-      text.textContent = "Firebase (تفعيل القواعد من الإدارة)";
-    } else if (status === "connecting") {
-      dot.className = "inline-block w-2 h-2 rounded-full bg-bronze-gold animate-pulse";
-      text.textContent = "جاري الاتصال بـ Firebase...";
-    } else {
-      dot.className = "inline-block w-2 h-2 rounded-full bg-crimson-accent";
-      text.textContent = "وضع عدم الاتصال";
-    }
-  });
-}
-
-function initMobileNav() {
-  const toggleBtn = document.getElementById("mobile-menu-btn");
-  const mobileMenu = document.getElementById("mobile-nav-panel");
-  if (!toggleBtn || !mobileMenu) return;
-
-  toggleBtn.addEventListener("click", () => {
-    mobileMenu.hidden = !mobileMenu.hidden;
-  });
-
-  mobileMenu.querySelectorAll("a, button").forEach((el) => {
-    el.addEventListener("click", () => {
-      mobileMenu.hidden = true;
-    });
-  });
-}
-
-/* ============================================================================
-   2. CATEGORY FILTER BAR & NAVIGATION
+   1. CATEGORY FILTER BAR & MOBILE CHIPS
    ============================================================================ */
 
 function initCategoryFilterControls() {
@@ -104,8 +63,8 @@ function initCategoryFilterControls() {
       const isMatch = b.dataset.filterCat === cat;
       if (b.classList.contains("filter-pill-btn")) {
         b.className = isMatch
-          ? "filter-pill-btn px-4 py-2 rounded-full bg-bronze-gold text-on-bronze-gold font-label text-xs transition-colors"
-          : "filter-pill-btn px-4 py-2 rounded-full bg-charcoal-slate text-on-charcoal-slate border border-outline-dark hover:border-bronze-gold font-label text-xs transition-colors";
+          ? "filter-pill-btn shrink-0 px-4 py-2 rounded-full gold-gradient-btn font-extrabold text-xs"
+          : "filter-pill-btn shrink-0 px-4 py-2 rounded-full bg-charcoal-slate text-pure-white border border-outline-dark hover:border-bronze-gold font-bold text-xs transition-colors";
       }
     });
     renderFilteredExplorerGrid(searchInput?.value || "");
@@ -129,7 +88,7 @@ function initCategoryFilterControls() {
 }
 
 /* ============================================================================
-   3. PRODUCT CARDS RENDERING (DARK & LIGHT HIGH-CONTRAST SECTIONS)
+   2. CLEAN LUXURY PRODUCT CARDS (ZERO TEXT CLUTTER OVER PHOTOS + DELIVERY TAG)
    ============================================================================ */
 
 function getSelectionForProduct(product) {
@@ -143,9 +102,10 @@ function getSelectionForProduct(product) {
       colorName: firstColor.name,
       image: firstColor.image || product.image,
       imgVariantClass: firstColor.imgVariantClass || "",
-      size: globalRecommendedSize && product.sizes?.includes(globalRecommendedSize)
-        ? globalRecommendedSize
-        : product.defaultSize || product.sizes?.[0] || "M"
+      size:
+        globalRecommendedSize && product.sizes?.includes(globalRecommendedSize)
+          ? globalRecommendedSize
+          : product.defaultSize || product.sizes?.[0] || "M"
     });
   }
   return cardSelections.get(product.id);
@@ -156,14 +116,14 @@ function buildProductCardHTML(product, theme = "light") {
   const isDark = theme === "dark";
 
   const cardSurface = isDark
-    ? "bg-charcoal-slate text-on-charcoal-slate border-outline-dark"
-    : "bg-pure-white text-on-pure-white border-outline-light";
+    ? "bg-charcoal-slate text-pure-white border-outline-dark product-card-dark"
+    : "bg-pure-white text-obsidian border-outline-light product-card-light";
   const imgBg = isDark ? "bg-obsidian" : "bg-surface-soft";
   const mutedText = isDark ? "text-muted-on-dark" : "text-muted-on-light";
-  const badgeBg =
+  const badgeStyle =
     product.badgeTone === "olive"
-      ? "bg-olive-badge text-on-olive-badge"
-      : "bg-crimson-accent text-on-crimson-accent";
+      ? "bg-olive-badge text-pure-white"
+      : "bg-crimson-accent text-pure-white";
 
   const swatchesHTML = (product.colors || [])
     .map((c) => {
@@ -184,7 +144,7 @@ function buildProductCardHTML(product, theme = "light") {
           data-color-variant="${c.imgVariantClass || ""}"
           aria-label="${c.name}"
           title="${c.name}"
-          class="swatch-btn w-6 h-6 rounded-full ${c.swatchClass || ""} ${activeRing}"
+          class="swatch-btn w-7 h-7 rounded-full ${c.swatchClass || ""} ${activeRing}"
           style="${!c.swatchClass && c.hex ? `background-color:${c.hex}` : ""}"
         ></button>
       `;
@@ -200,116 +160,118 @@ function buildProductCardHTML(product, theme = "light") {
           : "is-selected-light"
         : isDark
         ? "bg-obsidian text-muted-on-dark border-outline-dark hover:border-bronze-gold"
-        : "bg-pure-white text-muted-on-light border-outline-light hover:border-obsidian";
+        : "bg-surface-soft text-obsidian border-outline-light hover:border-obsidian";
       return `
         <button
           type="button"
           data-size-product="${product.id}"
           data-size-val="${sz}"
-          class="size-pill-btn min-w-8 h-7 px-2 rounded border font-mono text-xs ${activeClass}"
+          dir="ltr"
+          class="size-pill-btn min-w-9 h-8 px-2.5 rounded-lg border text-xs ${activeClass}"
         >${sz}</button>
       `;
     })
     .join("");
 
-  const compressionInfoHTML = product.compressionLevel
-    ? `
-      <div class="flex items-center justify-between text-xs pt-1 ${mutedText}">
-        <span>درجة الدعم: <strong class="${isDark ? "text-bronze-gold" : "text-obsidian"}">${product.compressionLevel}/٥</strong></span>
-        <span>المرونة: <strong class="${isDark ? "text-bronze-gold" : "text-obsidian"}">${product.flexibilityLevel || 5}/٥</strong></span>
-      </div>
-    `
-    : "";
-
   const ctaClasses = isDark
-    ? "bg-bronze-gold text-on-bronze-gold hover:bg-warm-sand"
-    : "bg-obsidian text-on-obsidian hover:bg-bronze-gold hover:text-on-bronze-gold";
+    ? "gold-gradient-btn"
+    : "bg-obsidian text-pure-white hover:bg-bronze-gold hover:text-obsidian font-extrabold";
 
   return `
     <article
       data-product-card="${product.id}"
       data-theme="${theme}"
-      class="product-card h-full rounded-lg ${cardSurface} border overflow-hidden p-4 flex flex-col justify-between gap-4"
+      class="product-card h-full ${cardSurface} border p-4 flex flex-col justify-between gap-4"
     >
       <div class="flex flex-col gap-3.5">
-        <div class="product-img-wrap relative rounded-md overflow-hidden ${imgBg}">
+        <!-- Clean Unobstructed Product Photo (Zero text overlaying the garment!) -->
+        <div class="product-img-wrap relative ${imgBg}">
           <a href="product.html?id=${encodeURIComponent(product.id)}" class="block">
             <img
               data-card-img="${product.id}"
               src="${sel.image}"
               alt="${product.name}"
-              class="w-full h-72 object-cover ${sel.imgVariantClass}"
+              class="w-full h-72 sm:h-80 object-cover ${sel.imgVariantClass}"
               loading="lazy"
             >
           </a>
-          ${
-            product.badge
-              ? `<span class="absolute top-3 right-3 inline-flex items-center px-2.5 py-1 rounded-full ${badgeBg} font-label text-xs">${product.badge}</span>`
-              : ""
-          }
           <button
             type="button"
             data-quick-view="${product.id}"
-            aria-label="معاينة سريعة للمنتج"
-            title="معاينة سريعة"
-            class="absolute top-3 left-3 w-9 h-9 rounded-full bg-obsidian/85 text-pure-white hover:bg-bronze-gold hover:text-obsidian flex items-center justify-center transition-colors"
+            aria-label="معاينة سريعة"
+            class="absolute top-3 left-3 w-9 h-9 rounded-full bg-obsidian/80 text-pure-white hover:bg-bronze-gold hover:text-obsidian flex items-center justify-center transition-colors"
           >
-            <span class="material-symbols-outlined text-base">visibility</span>
+            <span class="material-symbols-outlined text-lg">visibility</span>
           </button>
         </div>
 
+        <!-- Status Tag & Fast Delivery Pill (Placed cleanly below photo, Right vs Left) -->
+        <div class="flex items-center justify-between gap-2">
+          ${
+            product.badge
+              ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full ${badgeStyle} font-extrabold text-[11px]">${product.badge}</span>`
+              : `<span></span>`
+          }
+          <span class="inline-flex items-center gap-1 font-bold text-[11px] ${isDark ? "text-bronze-gold" : "text-olive-badge"}">
+            <span class="material-symbols-outlined text-sm">local_shipping</span>
+            <span>توصيل لباب البيت</span>
+          </span>
+        </div>
+
+        <!-- Title (Right) & English EGP Price (Left) -->
         <header class="flex flex-col gap-1">
-          <div class="flex items-start justify-between gap-2">
-            <a href="product.html?id=${encodeURIComponent(product.id)}" class="hover:text-bronze-gold transition-colors">
-              <h3 class="font-title text-lg leading-snug">${product.name}</h3>
+          <div class="flex items-start justify-between gap-3">
+            <a href="product.html?id=${encodeURIComponent(product.id)}" class="hover:text-bronze-gold transition-colors text-right">
+              <h3 class="font-extrabold text-lg leading-snug">${product.name}</h3>
             </a>
-            <div class="text-left shrink-0">
-              <span class="font-title text-base tabular-nums ${isDark ? "text-bronze-gold" : ""}">${formatPriceAr(product.price)}</span>
+            <div class="text-left shrink-0 flex flex-col items-end">
+              <div class="text-lg ${isDark ? "text-bronze-gold" : "text-crimson-accent"}">
+                ${formatPriceHTML(product.price)}
+              </div>
               ${
                 product.oldPrice
-                  ? `<span class="block font-body text-xs line-through ${mutedText} tabular-nums">${formatPriceAr(product.oldPrice)}</span>`
+                  ? `<span dir="ltr" class="text-[11px] font-bold line-through ${mutedText}">${formatPriceEGP(product.oldPrice)}</span>`
                   : ""
               }
             </div>
           </div>
-          <p class="font-body text-xs ${mutedText}">${product.subtitle || ""}</p>
-          ${compressionInfoHTML}
+          <p class="font-semibold text-xs ${mutedText} text-right">${product.subtitle || ""}</p>
         </header>
 
-        <!-- Color Swatches -->
-        <div class="flex items-center justify-between gap-2 pt-1">
+        <!-- Color Swatches (Right) & Selected Color Name (Left) -->
+        <div class="flex items-center justify-between gap-2 pt-1 border-t ${isDark ? "border-outline-dark" : "border-outline-light"}">
           <div class="flex items-center gap-2" role="group" aria-label="اختيار اللون">
             ${swatchesHTML}
           </div>
-          <span data-card-color-label="${product.id}" class="font-label text-xs ${mutedText}">${sel.colorName}</span>
+          <span data-card-color-label="${product.id}" class="font-bold text-xs ${mutedText}">${sel.colorName}</span>
         </div>
 
-        <!-- Quick Size Selector -->
+        <!-- Size Selector Row -->
         <div class="flex items-center justify-between gap-2">
-          <span class="font-label text-xs ${mutedText}">المقاس:</span>
-          <div class="flex flex-wrap items-center gap-1">
+          <span class="font-extrabold text-xs ${mutedText}">المقاس:</span>
+          <div class="flex flex-wrap items-center justify-end gap-1.5">
             ${sizesHTML}
           </div>
         </div>
       </div>
 
+      <!-- Action Buttons -->
       <footer class="flex items-center gap-2 pt-1">
         <button
           type="button"
           data-quick-add="${product.id}"
-          class="inline-flex items-center justify-center gap-2 flex-1 px-4 py-2.5 rounded-md ${ctaClasses} font-label text-sm transition-colors"
+          class="inline-flex items-center justify-center gap-2 flex-1 px-4 py-3 rounded-xl ${ctaClasses} text-sm transition-all"
         >
           <span class="material-symbols-outlined text-lg" aria-hidden="true">add_shopping_cart</span>
-          <span>إضافة سريعة</span>
+          <span>أضف للسلة</span>
         </button>
         <a
           href="product.html?id=${encodeURIComponent(product.id)}"
-          class="inline-flex items-center justify-center px-3 py-2.5 rounded-md border ${
+          class="inline-flex items-center justify-center px-3.5 py-3 rounded-xl border ${
             isDark
-              ? "border-outline-dark text-muted-on-dark hover:border-bronze-gold hover:text-pure-white"
-              : "border-outline-light text-muted-on-light hover:border-obsidian hover:text-obsidian"
-          } font-label text-xs transition-colors"
-          title="صفحة المنتج الكاملة"
+              ? "border-outline-dark text-pure-white hover:border-bronze-gold"
+              : "border-outline-light text-obsidian hover:border-obsidian"
+          } font-extrabold text-xs transition-colors"
         >
           التفاصيل
         </a>
@@ -327,15 +289,9 @@ function renderAllProductSections() {
   const shorts = allProducts.filter((p) => p.category === "shorts");
   const leggings = allProducts.filter((p) => p.category === "leggings");
 
-  if (teesGrid) {
-    teesGrid.innerHTML = tees.map((p) => buildProductCardHTML(p, "light")).join("");
-  }
-  if (shortsGrid) {
-    shortsGrid.innerHTML = shorts.map((p) => buildProductCardHTML(p, "light")).join("");
-  }
-  if (leggingsGrid) {
-    leggingsGrid.innerHTML = leggings.map((p) => buildProductCardHTML(p, "dark")).join("");
-  }
+  if (teesGrid) teesGrid.innerHTML = tees.map((p) => buildProductCardHTML(p, "light")).join("");
+  if (shortsGrid) shortsGrid.innerHTML = shorts.map((p) => buildProductCardHTML(p, "light")).join("");
+  if (leggingsGrid) leggingsGrid.innerHTML = leggings.map((p) => buildProductCardHTML(p, "dark")).join("");
 
   renderFilteredExplorerGrid(document.getElementById("catalog-search-input")?.value || "");
 }
@@ -370,15 +326,13 @@ function renderFilteredExplorerGrid(searchQuery = "") {
   });
 
   explorerWrap.hidden = false;
-  if (explorerCount) {
-    explorerCount.textContent = `${filtered.length.toLocaleString("ar-EG")} منتج`;
-  }
+  if (explorerCount) explorerCount.textContent = `${filtered.length} قطعة متاحة`;
 
   if (filtered.length === 0) {
     explorerGrid.innerHTML = `
-      <div class="col-span-full rounded-lg bg-charcoal-slate border border-outline-dark p-8 text-center">
-        <p class="font-title text-lg text-pure-white">لا توجد قطع مطابقة لبحثك حالياً</p>
-        <p class="font-body text-sm text-muted-on-dark mt-1">جرب اختيار قسم آخر أو مسح كلمة البحث.</p>
+      <div class="col-span-full rounded-2xl bg-charcoal-slate border border-outline-dark p-8 text-center">
+        <p class="font-extrabold text-lg text-pure-white">لا توجد قطع مطابقة لبحثك حالياً</p>
+        <p class="font-semibold text-sm text-muted-on-dark mt-1">جرب اختيار قسم آخر أو مسح كلمة البحث.</p>
       </div>
     `;
   } else {
@@ -386,9 +340,8 @@ function renderFilteredExplorerGrid(searchQuery = "") {
   }
 }
 
-// Global Event Delegation for Swatches, Sizes, Quick-Add & Quick-View across all sections
+// Global Click Delegation
 document.addEventListener("click", (e) => {
-  // 1. Color Swatch Click -> Instant Image & Label Update
   const swatchBtn = e.target.closest("[data-swatch-product]");
   if (swatchBtn) {
     const prodId = swatchBtn.dataset.swatchProduct;
@@ -400,13 +353,12 @@ document.addEventListener("click", (e) => {
     sel.image = swatchBtn.dataset.colorImage || product.image;
     sel.imgVariantClass = swatchBtn.dataset.colorVariant || "";
 
-    // Update all rendered instances of this product card on page
     document.querySelectorAll(`[data-product-card="${prodId}"]`).forEach((card) => {
       const isDark = card.dataset.theme === "dark";
       const img = card.querySelector(`[data-card-img="${prodId}"]`);
       if (img) {
         img.src = sel.image;
-        img.className = `w-full h-72 object-cover ${sel.imgVariantClass}`;
+        img.className = `w-full h-72 sm:h-80 object-cover ${sel.imgVariantClass}`;
       }
       const label = card.querySelector(`[data-card-color-label="${prodId}"]`);
       if (label) label.textContent = sel.colorName;
@@ -423,7 +375,6 @@ document.addEventListener("click", (e) => {
     return;
   }
 
-  // 2. Size Pill Click
   const sizeBtn = e.target.closest("[data-size-product]");
   if (sizeBtn) {
     const prodId = sizeBtn.dataset.sizeProduct;
@@ -437,21 +388,20 @@ document.addEventListener("click", (e) => {
       const isDark = card.dataset.theme === "dark";
       card.querySelectorAll("[data-size-product]").forEach((b) => {
         const active = b.dataset.sizeVal === sel.size;
-        b.className = `size-pill-btn min-w-8 h-7 px-2 rounded border font-mono text-xs ${
+        b.className = `size-pill-btn min-w-9 h-8 px-2.5 rounded-lg border text-xs ${
           active
             ? isDark
               ? "is-selected-dark"
               : "is-selected-light"
             : isDark
             ? "bg-obsidian text-muted-on-dark border-outline-dark hover:border-bronze-gold"
-            : "bg-pure-white text-muted-on-light border-outline-light hover:border-obsidian"
+            : "bg-surface-soft text-obsidian border-outline-light hover:border-obsidian"
         }`;
       });
     });
     return;
   }
 
-  // 3. Quick Add to Cart
   const addBtn = e.target.closest("[data-quick-add]");
   if (addBtn) {
     const prodId = addBtn.dataset.quickAdd;
@@ -469,12 +419,11 @@ document.addEventListener("click", (e) => {
       qty: 1
     });
 
-    showToast(`تمت إضافة "${product.name}" (${sel.colorName} · ${sel.size}) إلى السلة`);
+    showToast(`تمت إضافة "${product.name}" (${sel.size}) للسلة`);
     cartController?.openCartDrawer();
     return;
   }
 
-  // 4. Quick View Modal
   const qvBtn = e.target.closest("[data-quick-view]");
   if (qvBtn) {
     const prodId = qvBtn.dataset.quickView;
@@ -484,7 +433,7 @@ document.addEventListener("click", (e) => {
 });
 
 /* ============================================================================
-   4. INTERACTIVE HEIGHT & WEIGHT SIZE FINDER + COMPLETE THE LOOK BUNDLE
+   3. SIZE FINDER & COMPLETE THE LOOK BUNDLE
    ============================================================================ */
 
 function initSizeFinderWidget() {
@@ -500,31 +449,28 @@ function initSizeFinderWidget() {
   function updateCalc() {
     const h = Number(heightInput.value);
     const w = Number(weightInput.value);
-    if (heightVal) heightVal.textContent = h.toLocaleString("ar-EG");
-    if (weightVal) weightVal.textContent = w.toLocaleString("ar-EG");
+    if (heightVal) heightVal.textContent = `${h} cm`;
+    if (weightVal) weightVal.textContent = `${w} kg`;
     const rec = calculateRecommendedSize(h, w);
     sizePill.dataset.recommendedSize = rec;
-    sizePill.textContent = `المقاس المقترح: ${rec}`;
+    sizePill.innerHTML = `المقاس المقترح: <strong dir="ltr">${rec}</strong>`;
   }
 
   heightInput.addEventListener("input", updateCalc);
   weightInput.addEventListener("input", updateCalc);
   updateCalc();
 
-  if (applySizeBtn) {
-    applySizeBtn.addEventListener("click", () => {
-      const rec = sizePill.dataset.recommendedSize || "M";
-      globalRecommendedSize = rec;
-      allProducts.forEach((p) => {
-        if (p.sizes?.includes(rec)) {
-          const sel = getSelectionForProduct(p);
-          sel.size = rec;
-        }
-      });
-      renderAllProductSections();
-      showToast(`تم ضبط المقاس ${rec} تلقائياً على جميع القطع المناسبة لك`);
+  applySizeBtn?.addEventListener("click", () => {
+    const rec = sizePill.dataset.recommendedSize || "M";
+    globalRecommendedSize = rec;
+    allProducts.forEach((p) => {
+      if (p.sizes?.includes(rec)) {
+        getSelectionForProduct(p).size = rec;
+      }
     });
-  }
+    renderAllProductSections();
+    showToast(`تم اختيار المقاس ${rec} تلقائياً على جميع المنتجات`);
+  });
 }
 
 function renderCompleteTheLookBanner() {
@@ -545,20 +491,23 @@ function renderCompleteTheLookBanner() {
   const selectedSize = globalRecommendedSize || "M";
 
   container.innerHTML = `
-    <div class="flex flex-col gap-1.5">
-      <span class="font-label text-xs text-crimson-accent">أكمل الإطلالة · تنسيق مقترح بخصم ${discountPct.toLocaleString("ar-EG")}٪</span>
-      <h3 class="font-title text-xl text-on-warm-sand">${tee.name} + ${shorts.name}</h3>
-      <p class="font-body text-sm text-muted-on-light">
-        احصل على الطقم المتناسق لونياً معاً بسعر <strong class="text-obsidian">${formatPriceAr(bundlePrice)}</strong> بدلاً من <span class="line-through">${formatPriceAr(originalSum)}</span>.
+    <div class="flex flex-col gap-2 text-center sm:text-right">
+      <span class="font-extrabold text-xs text-crimson-accent">عرض أكمل الإطلالة · خصم ${discountPct}% + توصيل سريع</span>
+      <h3 class="font-black text-xl text-obsidian">${tee.name} + ${shorts.name}</h3>
+      <p class="font-bold text-sm text-muted-on-light">
+        احصل على الطقم الكامل معاً بسعر
+        <strong dir="ltr" class="text-crimson-accent font-black">${formatPriceEGP(bundlePrice)}</strong>
+        بدلاً من <span dir="ltr" class="line-through">${formatPriceEGP(originalSum)}</span>
       </p>
     </div>
     <button
       type="button"
       id="add-complete-bundle-btn"
-      class="shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-obsidian text-on-obsidian font-label text-sm transition-colors hover:bg-bronze-gold hover:text-on-bronze-gold"
+      class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-obsidian text-pure-white font-extrabold text-sm hover:bg-crimson-accent transition-colors"
     >
-      <span class="material-symbols-outlined text-lg">style</span>
-      <span>أضف الطقم · ${formatPriceAr(bundlePrice)}</span>
+      <span class="material-symbols-outlined text-lg">local_mall</span>
+      <span>اطلب الطقم ·</span>
+      <span dir="ltr" class="font-black text-bronze-gold">${formatPriceEGP(bundlePrice)}</span>
     </button>
   `;
 
@@ -585,34 +534,90 @@ function renderCompleteTheLookBanner() {
       qty: 1
     });
 
-    showToast("تمت إضافة الطقم المتناسق بالكامل بخصم ١٥٪ إلى السلة");
+    showToast("تمت إضافة الطقم الكامل بخصم 15% إلى السلة");
     cartController?.openCartDrawer();
   });
 }
 
 /* ============================================================================
-   5. MACRO ZOOM-IN STITCHING SHOWCASE & QUICK-VIEW PRODUCT MODAL
+   4. REVIEWS & CUSTOMER CONTACT SECTION (Bottom Section + WhatsApp 01023403147)
+   ============================================================================ */
+
+function initReviewsAndContactSection() {
+  const reviewsGrid = document.getElementById("store-reviews-grid");
+  if (reviewsGrid) {
+    subscribeToReviews((reviews) => {
+      reviewsGrid.innerHTML = reviews
+        .slice(0, 3)
+        .map(
+          (r) => `
+          <div class="rounded-2xl bg-charcoal-slate border border-outline-dark p-5 flex flex-col justify-between gap-3 text-right">
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="text-bronze-gold text-base tracking-wider" aria-label="5 نجوم">★★★★★</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-obsidian border border-outline-dark text-[11px] font-bold text-warm-sand">عميل موثق</span>
+              </div>
+              <p class="font-bold text-sm text-pure-white leading-relaxed">"${r.comment}"</p>
+            </div>
+            <div class="border-t border-outline-dark pt-2.5 flex items-center justify-between text-xs">
+              <strong class="font-extrabold text-bronze-gold">${r.name}</strong>
+              <span class="text-muted-on-dark font-semibold">${r.itemBought || ""}</span>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    });
+  }
+
+  const contactForm = document.getElementById("customer-contact-form");
+  if (contactForm) {
+    contactForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("contact-name")?.value?.trim() || "";
+      const phone = document.getElementById("contact-phone")?.value?.trim() || "";
+      const message = document.getElementById("contact-message")?.value?.trim() || "";
+
+      if (name.length < 2 || phone.length < 10 || message.length < 3) {
+        showToast("يرجى ملء الاسم ورقم الموبايل والرسالة", "error");
+        return;
+      }
+
+      const submitBtn = document.getElementById("contact-submit-btn");
+      if (submitBtn) submitBtn.disabled = true;
+
+      try {
+        await submitCustomerMessageToFirebase({
+          name,
+          phone,
+          subject: "رسالة من صفحة المتجر",
+          message
+        });
+
+        const waTarget = toEgyptWhatsAppNumber(storeSettings.whatsappNumber || OWNER_WHATSAPP_INTL);
+        const waText = `*رسالة جديدة لمتجر أركان*\n*الاسم:* ${name}\n*الموبايل:* ${phone}\n*الرسالة:* ${message}`;
+        const waUrl = `https://wa.me/${waTarget}?text=${encodeURIComponent(waText)}`;
+
+        contactForm.reset();
+        showToast("تم إرسال رسالتك إلى لوحة التحكم، وجاري فتح واتساب للتواصل الفوري!");
+        window.open(waUrl, "_blank", "noopener");
+      } catch (_) {
+        showToast("حدث خطأ بسيط، يمكنك مراسلتنا مباشرة عبر زر واتساب", "error");
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+  }
+}
+
+/* ============================================================================
+   5. MACRO ZOOM & QUICK-VIEW MODAL
    ============================================================================ */
 
 function initMacroZoomShowcase() {
   const zoomWrap = document.getElementById("shorts-zoom-showcase");
-  if (!zoomWrap) return;
-
-  zoomWrap.addEventListener("click", () => {
-    zoomWrap.classList.toggle("is-zoomed");
-  });
-
-  zoomWrap.addEventListener("mousemove", (e) => {
-    if (!zoomWrap.classList.contains("is-zoomed")) return;
-    const rect = zoomWrap.getBoundingClientRect();
-    const xPct = ((e.clientX - rect.left) / rect.width) * 100;
-    const yPct = ((e.clientY - rect.top) / rect.height) * 100;
-    const img = zoomWrap.querySelector("img");
-    if (img) img.style.transformOrigin = `${xPct}% ${yPct}%`;
-  });
+  zoomWrap?.addEventListener("click", () => zoomWrap.classList.toggle("is-zoomed"));
 }
-
-let qvState = null;
 
 function initQuickViewModal() {
   const modal = document.getElementById("quick-view-modal");
@@ -644,12 +649,7 @@ function openQuickViewModal(product) {
   });
 
   const sel = getSelectionForProduct(product);
-  const companion =
-    allProducts.find((p) => p.id === product.completeLookId) ||
-    allProducts.find((p) => p.category !== product.category);
-
-  qvState = {
-    product,
+  const qvState = {
     colorName: sel.colorName,
     image: sel.image || product.image,
     imgVariantClass: sel.imgVariantClass || "",
@@ -657,59 +657,27 @@ function openQuickViewModal(product) {
   };
 
   function renderModalContent() {
-    const gallery = Array.from(
-      new Set([qvState.image, ...(product.gallery || []), product.image].filter(Boolean))
-    );
-
     body.innerHTML = `
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-        <!-- Gallery Column -->
-        <div class="md:col-span-6 flex flex-col gap-3">
-          <div class="rounded-lg overflow-hidden bg-obsidian border border-outline-dark">
-            <img id="qv-main-img" src="${qvState.image}" alt="${product.name}" class="w-full h-80 sm:h-96 object-cover ${qvState.imgVariantClass}">
-          </div>
-          <div class="flex items-center gap-2 overflow-x-auto pb-1">
-            ${gallery
-              .map(
-                (imgSrc) => `
-                <button type="button" data-qv-thumb="${imgSrc}" class="w-16 h-16 rounded-md overflow-hidden border-2 ${
-                  imgSrc === qvState.image ? "border-bronze-gold" : "border-outline-dark"
-                } shrink-0">
-                  <img src="${imgSrc}" alt="" class="w-full h-full object-cover">
-                </button>
-              `
-              )
-              .join("")}
-          </div>
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+        <div class="md:col-span-6 rounded-2xl overflow-hidden bg-obsidian border border-outline-dark">
+          <img src="${qvState.image}" alt="${product.name}" class="w-full h-72 sm:h-80 object-cover ${qvState.imgVariantClass}">
         </div>
-
-        <!-- Product Info & Controls -->
-        <div class="md:col-span-6 flex flex-col gap-4">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-mono text-xs text-bronze-gold">${product.sku || product.id.toUpperCase()}</span>
-            ${
-              product.badge
-                ? `<span class="px-2.5 py-0.5 rounded-full bg-crimson-accent text-pure-white font-label text-xs">${product.badge}</span>`
-                : ""
-            }
+        <div class="md:col-span-6 flex flex-col gap-3.5 text-right">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-1 text-xs font-extrabold text-bronze-gold">
+              <span class="material-symbols-outlined text-base">local_shipping</span>
+              <span>توصيل سريع خلال 24-48 ساعة</span>
+            </span>
+            <span dir="ltr" class="font-mono text-xs text-muted-on-dark">${product.sku || ""}</span>
           </div>
 
-          <div>
-            <h3 class="font-headline text-2xl text-pure-white">${product.name}</h3>
-            <p class="font-title text-xl text-bronze-gold tabular-nums mt-1">${formatPriceAr(product.price)}</p>
-          </div>
+          <h3 class="font-black text-2xl text-pure-white">${product.name}</h3>
+          <div class="text-2xl text-bronze-gold">${formatPriceHTML(product.price)}</div>
+          <p class="font-semibold text-sm text-muted-on-dark leading-relaxed">${product.description || product.subtitle || ""}</p>
 
-          <p class="font-body text-sm text-muted-on-dark leading-relaxed">${product.description || product.subtitle || ""}</p>
-
-          <div class="rounded-md bg-obsidian border border-outline-dark p-3 text-xs flex flex-col gap-1 text-muted-on-dark">
-            <p><strong class="text-pure-white">الخامة:</strong> ${product.fabric || "نسيج رياضي تقني فائق التهوية"}</p>
-            <p><strong class="text-pure-white">القصة:</strong> ${product.fitType || "قصة رياضية مدروسة"}</p>
-          </div>
-
-          <!-- Color Selector -->
-          <div class="flex flex-col gap-2">
-            <span class="font-label text-xs text-muted-on-dark">اللون المختار: <strong class="text-pure-white">${qvState.colorName}</strong></span>
-            <div class="flex items-center gap-2.5">
+          <div class="flex items-center justify-between border-t border-outline-dark pt-3">
+            <span class="font-bold text-xs text-muted-on-dark">اللون: <strong class="text-pure-white">${qvState.colorName}</strong></span>
+            <div class="flex items-center gap-2">
               ${(product.colors || [])
                 .map(
                   (c) => `
@@ -728,20 +696,19 @@ function openQuickViewModal(product) {
             </div>
           </div>
 
-          <!-- Size Selector -->
-          <div class="flex flex-col gap-2">
-            <span class="font-label text-xs text-muted-on-dark">المقاس:</span>
-            <div class="flex flex-wrap gap-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-xs text-muted-on-dark">المقاس:</span>
+            <div class="flex flex-wrap gap-1.5" dir="ltr">
               ${(product.sizes || ["S", "M", "L", "XL"])
                 .map(
                   (sz) => `
                   <button
                     type="button"
                     data-qv-size="${sz}"
-                    class="size-pill-btn min-w-10 h-9 px-3 rounded-md border font-mono text-xs ${
+                    class="size-pill-btn min-w-10 h-9 px-3 rounded-lg border text-xs ${
                       sz === qvState.size
                         ? "is-selected-dark"
-                        : "bg-obsidian text-muted-on-dark border-outline-dark hover:border-bronze-gold"
+                        : "bg-obsidian text-muted-on-dark border-outline-dark"
                     }"
                   >${sz}</button>
                 `
@@ -750,57 +717,20 @@ function openQuickViewModal(product) {
             </div>
           </div>
 
-          <div class="flex flex-wrap gap-2 pt-2">
+          <div class="flex gap-2 pt-2">
             <button
               type="button"
               id="qv-add-to-cart-btn"
-              class="flex-1 py-3 px-5 rounded-full bg-bronze-gold text-obsidian font-label text-sm hover:bg-warm-sand transition-colors flex items-center justify-center gap-2"
+              class="flex-1 py-3.5 px-5 rounded-full gold-gradient-btn text-sm flex items-center justify-center gap-2"
             >
               <span class="material-symbols-outlined text-lg">add_shopping_cart</span>
-              <span>أضف إلى السلة</span>
+              <span>أضف للسلة ·</span>
+              <span dir="ltr">${formatPriceEGP(product.price)}</span>
             </button>
-            <a
-              href="product.html?id=${encodeURIComponent(product.id)}"
-              class="py-3 px-4 rounded-full border border-outline-dark text-pure-white hover:border-bronze-gold font-label text-xs flex items-center gap-1"
-            >
-              <span>صفحة المنتج</span>
-              <span class="material-symbols-outlined text-sm">open_in_new</span>
-            </a>
           </div>
-
-          ${
-            companion
-              ? `
-              <div class="rounded-lg bg-warm-sand text-on-warm-sand p-3.5 flex items-center justify-between gap-3 mt-1">
-                <div class="flex items-center gap-3 min-w-0">
-                  <img src="${companion.image}" alt="${companion.name}" class="w-12 h-14 rounded object-cover border border-outline-light shrink-0">
-                  <div class="min-w-0">
-                    <span class="font-label text-[11px] text-crimson-accent block">أكمل الإطلالة مع</span>
-                    <p class="font-title text-xs truncate">${companion.name}</p>
-                    <p class="font-title text-xs text-muted-on-light tabular-nums">${formatPriceAr(companion.price)}</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  id="qv-add-companion-btn"
-                  class="shrink-0 px-3 py-2 rounded-full bg-obsidian text-pure-white font-label text-xs hover:bg-crimson-accent transition-colors"
-                >+ أضف معها</button>
-              </div>
-            `
-              : ""
-          }
         </div>
       </div>
     `;
-
-    // Wire events inside quick view
-    body.querySelectorAll("[data-qv-thumb]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        qvState.image = btn.dataset.qvThumb;
-        qvState.imgVariantClass = "";
-        renderModalContent();
-      });
-    });
 
     body.querySelectorAll("[data-qv-color]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -831,32 +761,6 @@ function openQuickViewModal(product) {
       modal.classList.remove("is-open");
       modal.hidden = true;
       showToast(`تمت إضافة "${product.name}" إلى السلة`);
-      cartController?.openCartDrawer();
-    });
-
-    document.getElementById("qv-add-companion-btn")?.addEventListener("click", () => {
-      if (!companion) return;
-      addItemToCart({
-        productId: product.id,
-        name: product.name,
-        price: product.price,
-        color: qvState.colorName,
-        size: qvState.size,
-        image: qvState.image,
-        qty: 1
-      });
-      addItemToCart({
-        productId: companion.id,
-        name: companion.name,
-        price: companion.price,
-        color: companion.colors?.[0]?.name || "أسود / خط أبيض",
-        size: qvState.size,
-        image: companion.image,
-        qty: 1
-      });
-      modal.classList.remove("is-open");
-      modal.hidden = true;
-      showToast("تمت إضافة القطعتين المتناسقتين إلى سلة التسوق");
       cartController?.openCartDrawer();
     });
   }

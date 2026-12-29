@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>لوحة التحكم (Dashboard) — ARKAN | أركان</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+
+  <!-- Load Tailwind CDN FIRST, then custom config so classes work 100% -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-obsidian text-pure-white antialiased min-h-screen pb-12">
+
+  <!-- Precision 3-Column Mobile-First Header -->
+  <header class="sticky top-0 z-40 bg-obsidian/95 backdrop-blur border-b border-outline-dark">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 header-three-grid">
+      <!-- Right Zone: Back to Store -->
+      <div class="zone-right">
+        <a href="index.html" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-charcoal-slate border border-outline-dark hover:border-bronze-gold text-xs font-extrabold text-pure-white">
+          <span class="material-symbols-outlined text-base text-bronze-gold">storefront</span>
+          <span>المتجر</span>
+        </a>
+      </div>
+
+      <!-- Center Zone: Brand Dashboard Title (Dead-Center) -->
+      <div class="zone-center">
+        <a href="dashboard.html" class="flex flex-col items-center">
+          <span class="font-black text-lg sm:text-xl text-pure-white leading-tight">أركان · Dashboard</span>
+          <span dir="ltr" class="font-mono text-[11px] text-bronze-gold font-bold">01023403147</span>
+        </a>
+      </div>
+
+      <!-- Left Zone: Sync / WhatsApp Direct -->
+      <div class="zone-left">
+        <button id="seed-firebase-btn" type="button" class="inline-flex items-center gap-1 px-3 py-2 rounded-full gold-gradient-btn text-xs font-black">
+          <span class="material-symbols-outlined text-base">sync</span>
+          <span class="hidden sm:inline">مزامنة Firebase</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col gap-6">
+
+    <!-- Top Connection & Owner WhatsApp Status Bar -->
+    <div class="rounded-2xl bg-charcoal-slate border border-outline-dark p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div id="admin-fb-status-badge"></div>
+      </div>
+      <div class="flex items-center gap-2 text-xs font-extrabold">
+        <span class="text-muted-on-dark">واتساب استلام الطلبات:</span>
+        <a href="https://wa.me/201023403147" target="_blank" rel="noopener" dir="ltr" class="px-3 py-1 rounded-full bg-[#25D366]/15 border border-[#25D366]/40 text-[#25D366] font-black">
+          01023403147
+        </a>
+      </div>
+    </div>
+
+    <!-- Firestore Rules Helper (Shows only if rules need 1-time activation) -->
+    <div id="admin-rules-alert" hidden class="rounded-2xl bg-charcoal-slate border-2 border-bronze-gold p-4 sm:p-5 flex flex-col gap-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="text-right">
+          <h2 class="font-extrabold text-base text-pure-white">تفعيل حفظ الطلبات السحابية في Firebase</h2>
+          <p class="font-semibold text-xs text-muted-on-dark mt-0.5">انسخ القواعد التالية والصقها في تبويب <strong class="text-bronze-gold">Firestore Rules</strong> داخل حسابك في Firebase لتفعيل القراءة والكتابة لكل الأجهزة:</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="copy-rules-btn" type="button" class="px-4 py-2 rounded-xl gold-gradient-btn text-xs font-black">
+            نسخ القواعد
+          </button>
+          <a href="https://console.firebase.google.com/project/raouf-662e3/firestore/rules" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-obsidian border border-outline-dark text-xs font-extrabold">
+            فتح Firebase
+          </a>
+        </div>
+      </div>
+      <pre id="firestore-rules-code" dir="ltr" class="rounded-xl bg-obsidian border border-outline-dark p-3 font-mono text-[11px] text-warm-sand overflow-x-auto text-left"></pre>
+    </div>
+
+    <!-- Mobile-Optimized KPI Summary Grid -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="rounded-2xl bg-charcoal-slate border border-outline-dark p-4 text-center">
+        <span class="font-bold text-xs text-muted-on-dark block">طلبات العملاء</span>
+        <p id="stat-orders-count" class="font-black text-2xl text-pure-white mt-1">0</p>
+      </div>
+      <div class="rounded-2xl bg-charcoal-slate border border-outline-dark p-4 text-center">
+        <span class="font-bold text-xs text-muted-on-dark block">طلبات جديدة</span>
+        <p id="stat-pending-count" class="font-black text-2xl text-bronze-gold mt-1">0</p>
+      </div>
+      <div class="rounded-2xl bg-charcoal-slate border border-outline-dark p-4 text-center">
+        <span class="font-bold text-xs text-muted-on-dark block">رسائل التواصل</span>
+        <p id="stat-messages-count" class="font-black text-2xl text-[#25D366] mt-1">0</p>
+      </div>
+      <div class="rounded-2xl bg-charcoal-slate border border-outline-dark p-4 text-center">
+        <span class="font-bold text-xs text-muted-on-dark block">إجمالي المبيعات</span>
+        <p id="stat-revenue-total" dir="ltr" class="font-black text-lg sm:text-xl text-bronze-gold mt-1">0 EGP</p>
+      </div>
+    </section>
+
+    <!-- Mobile 2x2 Grid / Desktop Flex Navigation Tabs (Zero Clipping!) -->
+    <div class="grid grid-cols-2 sm:flex items-center gap-2 border-b border-outline-dark pb-4">
+      <button type="button" data-admin-tab="orders" class="justify-center px-4 py-2.5 rounded-xl sm:rounded-full gold-gradient-btn font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+        <span>طلبات العملاء</span>
+        <span id="tab-orders-badge" class="px-2 py-0.5 rounded-full bg-obsidian text-bronze-gold text-xs">0</span>
+      </button>
+      <button type="button" data-admin-tab="messages" class="justify-center px-4 py-2.5 rounded-xl sm:rounded-full bg-charcoal-slate text-pure-white border border-outline-dark hover:border-bronze-gold font-bold text-xs sm:text-sm flex items-center gap-1.5">
+        <span>رسائل العملاء</span>
+        <span id="tab-messages-badge" class="px-2 py-0.5 rounded-full bg-obsidian text-[#25D366] text-xs">0</span>
+      </button>
+      <button type="button" data-admin-tab="products" class="justify-center px-4 py-2.5 rounded-xl sm:rounded-full bg-charcoal-slate text-pure-white border border-outline-dark hover:border-bronze-gold font-bold text-xs sm:text-sm flex items-center gap-1">
+        <span>المنتجات (<span id="stat-products-count">0</span>)</span>
+      </button>
+      <button type="button" data-admin-tab="settings" class="justify-center px-4 py-2.5 rounded-xl sm:rounded-full bg-charcoal-slate text-pure-white border border-outline-dark hover:border-bronze-gold font-bold text-xs sm:text-sm flex items-center gap-1">
+        <span>إعدادات الرقم</span>
+      </button>
+    </div>
+
+    <!-- PANEL 1: CUSTOMER ORDERS -->
+    <section data-admin-panel="orders" class="flex flex-col gap-4">
+      <div id="admin-orders-container" class="flex flex-col gap-4"></div>
+    </section>
+
+    <!-- PANEL 2: CUSTOMER CONTACT MESSAGES -->
+    <section data-admin-panel="messages" hidden class="flex flex-col gap-4">
+      <div id="admin-messages-container" class="flex flex-col gap-3"></div>
+    </section>
+
+    <!-- PANEL 3: PRODUCTS MANAGEMENT -->
+    <section data-admin-panel="products" hidden class="flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-extrabold text-lg text-pure-white">إدارة المنتجات والأسعار (EGP)</h2>
+        <button id="add-new-product-btn" type="button" class="inline-flex items-center gap-1 px-4 py-2.5 rounded-full gold-gradient-btn text-xs font-black">
+          <span class="material-symbols-outlined text-base">add</span>
+          <span>إضافة منتج</span>
+        </button>
+      </div>
+      <div id="admin-products-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- PANEL 4: STORE & WHATSAPP SETTINGS -->
+    <section data-admin-panel="settings" hidden>
+      <form id="admin-settings-form" class="max-w-xl rounded-2xl bg-charcoal-slate border border-outline-dark p-5 flex flex-col gap-4">
+        <h2 class="font-extrabold text-lg text-pure-white border-b border-outline-dark pb-2.5">إعدادات الواتساب والتوصيل والدفع</h2>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-bold text-xs text-muted-on-dark">رقم الهاتف والواتساب الرسمي للمتجر</span>
+          <input id="setting-wa-number" type="tel" dir="ltr" required value="01023403147" class="rounded-xl bg-obsidian border border-outline-dark px-3.5 py-2.5 font-mono font-bold text-sm text-pure-white text-left">
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-bold text-xs text-muted-on-dark">رقم محفظة فودافون كاش</span>
+          <input id="setting-vf-number" type="tel" dir="ltr" required value="01023403147" class="rounded-xl bg-obsidian border border-outline-dark px-3.5 py-2.5 font-mono font-bold text-sm text-pure-white text-left">
+        </label>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <label class="flex flex-col gap-1.5">
+            <span class="font-bold text-xs text-muted-on-dark">سعر التوصيل (EGP)</span>
+            <input id="setting-shipping-fee" type="number" dir="ltr" min="0" required class="rounded-xl bg-obsidian border border-outline-dark px-3.5 py-2.5 font-mono font-bold text-sm text-pure-white text-left">
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="font-bold text-xs text-muted-on-dark">التوصيل المجاني فوق (EGP)</span>
+            <input id="setting-free-threshold" type="number" dir="ltr" min="0" required class="rounded-xl bg-obsidian border border-outline-dark px-3.5 py-2.5 font-mono font-bold text-sm text-pure-white text-left">
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="font-bold text-xs text-muted-on-dark">خصم الطقم (%)</span>
+            <input id="setting-bundle-discount" type="number" dir="ltr" min="0" max="70" required class="rounded-xl bg-obsidian border border-outline-dark px-3.5 py-2.5 font-mono font-bold text-sm text-pure-white text-left">
+          </label>
+        </div>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-bold text-xs text-muted-on-dark">رسالة الشريط العلوي</span>
+          <input id="setting-announcement" type="text" required class="rounded-xl bg-obsidian border border-outline-dark px-3.5 py-2.5 font-bold text-sm text-pure-white">
+        </label>
+
+        <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-full gold-gradient-btn text-sm font-black">
+          حفظ الإعدادات
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <!-- PRODUCT ADD/EDIT MODAL -->
+  <div id="product-editor-modal" hidden class="modal-backdrop fixed inset-0 z-50 bg-obsidian/85 p-4 flex items-center justify-center overflow-y-auto">
+    <div class="modal-card w-full max-w-lg rounded-2xl bg-charcoal-slate border border-outline-dark p-5 flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-outline-dark pb-3">
+        <h3 id="product-editor-title" class="font-extrabold text-lg text-pure-white">إضافة منتج</h3>
+        <button id="close-product-editor" type="button" class="w-9 h-9 rounded-full bg-obsidian border border-outline-dark flex items-center justify-center">
+          <span class="material-symbols-outlined text-base">close</span>
+        </button>
+      </div>
+
+      <form id="product-editor-form" class="flex flex-col gap-3 text-sm">
+        <input id="prod-id" type="hidden">
+        <label class="flex flex-col gap-1">
+          <span class="font-bold text-xs text-muted-on-dark">اسم القطعة</span>
+          <input id="prod-name" type="text" required class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-bold text-xs text-muted-on-dark">الوصف المختصر</span>
+          <input id="prod-subtitle" type="text" required class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white">
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="flex flex-col gap-1">
+            <span class="font-bold text-xs text-muted-on-dark">السعر (EGP)</span>
+            <input id="prod-price" type="number" dir="ltr" min="1" required class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-mono font-bold text-pure-white text-left">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-bold text-xs text-muted-on-dark">المخزون</span>
+            <input id="prod-stock" type="number" dir="ltr" min="0" required class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-mono font-bold text-pure-white text-left">
+          </label>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="flex flex-col gap-1">
+            <span class="font-bold text-xs text-muted-on-dark">القسم</span>
+            <select id="prod-category" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white">
+              <option value="tees">تيشيرتات رياضية</option>
+              <option value="shorts">شورتات مخططة</option>
+              <option value="leggings">استريتشات ضاغطة</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-bold text-xs text-muted-on-dark">التصنيف</span>
+            <select id="prod-gender" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white">
+              <option value="mens">رجالي / شبابي</option>
+              <option value="womens">حريمي</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="flex flex-col gap-1">
+            <span class="font-bold text-xs text-muted-on-dark">الشارة</span>
+            <input id="prod-badge" type="text" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-bold text-xs text-muted-on-dark">الصورة</span>
+            <input id="prod-image" type="text" dir="ltr" placeholder="images/image_2.png" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-mono text-xs text-pure-white text-left">
+          </label>
+        </div>
+        <label class="inline-flex items-center gap-2 pt-1 cursor-pointer">
+          <input id="prod-is-new" type="checkbox" class="rounded bg-obsidian border-outline-dark text-bronze-gold">
+          <span class="font-bold text-xs text-warm-sand">عرض ضمن "وصلنا حديثاً"</span>
+        </label>
+        <button type="submit" class="mt-2 py-3 px-5 rounded-full gold-gradient-btn text-sm font-black">
+          حفظ المنتج
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- RECEIPT LIGHTBOX -->
+  <div id="receipt-lightbox-modal" hidden class="modal-backdrop fixed inset-0 z-50 bg-obsidian/90 p-4 flex items-center justify-center">
+    <div class="modal-card max-w-lg w-full rounded-2xl bg-charcoal-slate border border-outline-dark p-4 flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <span class="font-extrabold text-sm text-bronze-gold">إيصال تحويل فودافون كاش</span>
+        <button id="close-receipt-lightbox" type="button" class="w-9 h-9 rounded-full bg-obsidian border border-outline-dark flex items-center justify-center">
+          <span class="material-symbols-outlined text-base">close</span>
+        </button>
+      </div>
+      <img id="receipt-lightbox-img" src="" alt="إيصال التحويل" class="w-full max-h-[75vh] object-contain rounded-xl bg-obsidian">
+    </div>
+  </div>
+
+  <script src="js/file-protocol-helper.js"></script>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

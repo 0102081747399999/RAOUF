@@ -1,6 +1,6 @@
 /**
- * ARKAN | أركان — Shared Slide-Over Cart, Checkout, Order Tracking & UI Helpers
- * Used across index.html and product.html
+ * ARKAN | أركان — Shared Slide-Over Cart, EGP Formatter, WhatsApp Checkout & Order Tracking
+ * Owner Phone & WhatsApp: 01023403147
  */
 import {
   getCart,
@@ -11,8 +11,10 @@ import {
   findOrderInFirebase,
   subscribeToSettings,
   getCachedSettings,
-  hydrateCartFromFirestoreIfEmpty
+  hydrateCartFromFirestoreIfEmpty,
+  buildOrderToOwnerWhatsAppUrl
 } from "./data-service.js";
+import { OWNER_PHONE_DISPLAY, OWNER_WHATSAPP_INTL } from "./seed-data.js";
 import { trackEvent } from "./firebase-config.js";
 
 export const EGYPT_GOVERNORATES = [
@@ -44,9 +46,20 @@ export const EGYPT_GOVERNORATES = [
   "جنوب سيناء"
 ];
 
-export function formatPriceAr(amount) {
-  return Number(amount || 0).toLocaleString("ar-EG") + " ج.م";
+/**
+ * Formats prices cleanly in English numerals + EGP (e.g. "890 EGP", "1,385 EGP")
+ */
+export function formatPriceEGP(amount) {
+  return Number(amount || 0).toLocaleString("en-US") + " EGP";
 }
+
+export function formatPriceHTML(amount, extraClasses = "") {
+  const formattedNum = Number(amount || 0).toLocaleString("en-US");
+  return `<span class="price-egp ${extraClasses}"><span>${formattedNum}</span><span class="egp-code">EGP</span></span>`;
+}
+
+// Keep alias for compatibility
+export const formatPriceAr = formatPriceEGP;
 
 export function calculateRecommendedSize(heightCm, weightKg) {
   const h = Number(heightCm);
@@ -64,21 +77,19 @@ export function showToast(message, tone = "gold") {
   if (!container) {
     container = document.createElement("div");
     container.id = "arkan-toast-container";
-    container.className = "fixed bottom-5 left-5 z-[90] flex flex-col gap-2 max-w-sm";
+    container.className = "fixed bottom-20 sm:bottom-6 inset-x-4 sm:inset-x-auto sm:left-6 z-[95] flex flex-col gap-2 sm:max-w-sm pointer-events-none";
     document.body.appendChild(container);
   }
 
   const toneClasses =
     tone === "error"
       ? "bg-crimson-accent text-pure-white border-crimson-accent"
-      : tone === "success"
-      ? "bg-obsidian text-pure-white border-bronze-gold"
-      : "bg-charcoal-slate text-pure-white border-bronze-gold";
+      : "bg-obsidian text-pure-white border-bronze-gold";
 
   const toast = document.createElement("div");
-  toast.className = `toast-enter px-4 py-3 rounded-md border ${toneClasses} shadow-lg flex items-center gap-2 font-label text-sm`;
+  toast.className = `toast-enter pointer-events-auto px-4 py-3 rounded-xl border-2 ${toneClasses} shadow-2xl flex items-center gap-2.5 font-bold text-sm`;
   toast.innerHTML = `
-    <span class="material-symbols-outlined text-bronze-gold text-lg" aria-hidden="true">${
+    <span class="material-symbols-outlined text-bronze-gold text-xl shrink-0" aria-hidden="true">${
       tone === "error" ? "error" : "check_circle"
     }</span>
     <span>${message}</span>
@@ -92,12 +103,9 @@ export function showToast(message, tone = "gold") {
   }, 3200);
 }
 
-/**
- * Mounts and controls the Slide-Over Cart & Checkout Drawer + Order Tracking Modal
- */
 export function initSharedCartAndTracking() {
   let storeSettings = getCachedSettings();
-  let selectedPaymentMethod = "cod"; // 'cod' | 'vodafone_cash'
+  let selectedPaymentMethod = "cod";
   let selectedReceiptFile = null;
 
   const cartBackdrop = document.getElementById("cart-backdrop");
@@ -122,8 +130,8 @@ export function initSharedCartAndTracking() {
   const govSelect = document.getElementById("checkout-governorate");
   const orderSuccessBox = document.getElementById("order-success-box");
   const checkoutSectionWrap = document.getElementById("checkout-section-wrap");
+  const cartFooterTotals = document.getElementById("cart-footer-totals");
 
-  // Populate Governorates
   if (govSelect && govSelect.options.length <= 1) {
     EGYPT_GOVERNORATES.forEach((gov) => {
       const opt = document.createElement("option");
@@ -133,10 +141,9 @@ export function initSharedCartAndTracking() {
     });
   }
 
-  // Subscribe to Store Settings from Firebase
   subscribeToSettings((settings) => {
     storeSettings = settings;
-    if (vfNumberEl) vfNumberEl.textContent = settings.vodafoneCashNumber || "0109-442-8810";
+    if (vfNumberEl) vfNumberEl.textContent = settings.vodafoneCashNumber || OWNER_PHONE_DISPLAY;
     const announcementEl = document.getElementById("top-announcement-text");
     if (announcementEl && settings.announcementText) {
       announcementEl.textContent = settings.announcementText;
@@ -144,18 +151,16 @@ export function initSharedCartAndTracking() {
     renderCart(getCart());
   });
 
-  // Hydrate visitor's cart from Firestore if local cart is empty
   hydrateCartFromFirestoreIfEmpty();
 
   function openCartDrawer() {
     if (!cartBackdrop) return;
     if (orderSuccessBox) orderSuccessBox.hidden = true;
     if (checkoutSectionWrap) checkoutSectionWrap.hidden = false;
+    if (cartFooterTotals) cartFooterTotals.hidden = false;
     renderCart(getCart());
     cartBackdrop.hidden = false;
-    requestAnimationFrame(() => {
-      cartBackdrop.classList.add("is-open");
-    });
+    requestAnimationFrame(() => cartBackdrop.classList.add("is-open"));
     document.body.style.overflow = "hidden";
     trackEvent("begin_checkout", { items_count: getCart().length });
   }
@@ -165,9 +170,7 @@ export function initSharedCartAndTracking() {
     cartBackdrop.classList.remove("is-open");
     document.body.style.overflow = "";
     setTimeout(() => {
-      if (!cartBackdrop.classList.contains("is-open")) {
-        cartBackdrop.hidden = true;
-      }
+      if (!cartBackdrop.classList.contains("is-open")) cartBackdrop.hidden = true;
     }, 240);
   }
 
@@ -182,37 +185,36 @@ export function initSharedCartAndTracking() {
   function renderCart(cart) {
     const count = cart.reduce((sum, item) => sum + item.qty, 0);
     document.querySelectorAll("[data-cart-count]").forEach((badge) => {
-      badge.textContent = count.toLocaleString("ar-EG");
+      badge.textContent = String(count);
     });
 
     if (!cartItemsList) return;
 
     const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
     const threshold = Number(storeSettings.freeShippingThreshold || 1500);
-    const baseShipping = Number(storeSettings.shippingFee || 65);
+    const baseShipping = Number(storeSettings.shippingFee || 60);
     const shippingFee = subtotal === 0 || subtotal >= threshold ? 0 : baseShipping;
     const total = subtotal + shippingFee;
 
-    // Update free shipping progress indicator
     if (freeShipMsgEl && freeShipBarEl) {
       const pct = Math.min(100, Math.round((subtotal / threshold) * 100));
       freeShipBarEl.style.width = `${pct}%`;
       if (subtotal === 0) {
-        freeShipMsgEl.textContent = `شحن مجاني عند التسوق بقيمة ${formatPriceAr(threshold)}`;
+        freeShipMsgEl.innerHTML = `توصيل سريع لباب البيت · مجاني للطلبات فوق <strong dir="ltr">${formatPriceEGP(threshold)}</strong>`;
       } else if (subtotal >= threshold) {
-        freeShipMsgEl.textContent = "تهانينا! طلبك مؤهل للشحن المجاني السريع";
+        freeShipMsgEl.textContent = "مبروك! طلبك يشمل توصيل مجاني سريع لباب البيت";
       } else {
         const diff = threshold - subtotal;
-        freeShipMsgEl.textContent = `أضف ${formatPriceAr(diff)} للحصول على شحن مجاني`;
+        freeShipMsgEl.innerHTML = `أضف <strong dir="ltr">${formatPriceEGP(diff)}</strong> للحصول على توصيل مجاني`;
       }
     }
 
     if (cart.length === 0) {
       cartItemsList.innerHTML = `
-        <div class="rounded-lg bg-surface-soft border border-outline-light p-6 text-center flex flex-col items-center gap-2">
-          <span class="material-symbols-outlined text-3xl text-muted-on-light" aria-hidden="true">shopping_bag</span>
-          <p class="font-title text-base text-on-surface-soft">سلة التسوق فارغة حالياً</p>
-          <p class="font-body text-xs text-muted-on-light">اختر اللون والمقاس المفضل لديك من التشكيلة وأضفه للسلة.</p>
+        <div class="rounded-2xl bg-surface-soft border border-outline-light p-6 text-center flex flex-col items-center gap-2">
+          <span class="material-symbols-outlined text-4xl text-muted-on-light" aria-hidden="true">shopping_bag</span>
+          <p class="font-extrabold text-base text-on-surface-soft">سلة التسوق فارغة</p>
+          <p class="font-semibold text-xs text-muted-on-light">اختر اللون والمقاس المفضل لديك وأضفه للسلة بضغطة واحدة.</p>
         </div>
       `;
     } else {
@@ -220,24 +222,24 @@ export function initSharedCartAndTracking() {
       cart.forEach((item, idx) => {
         const row = document.createElement("div");
         row.className =
-          "flex items-center justify-between gap-3 p-3 rounded-md bg-surface-soft border border-outline-light";
+          "flex items-center justify-between gap-3 p-3 rounded-xl bg-surface-soft border border-outline-light";
         row.innerHTML = `
           <div class="flex items-center gap-3 min-w-0">
-            <img src="${item.image || "images/image_2.png"}" alt="${item.name}" class="w-14 h-16 rounded object-cover border border-outline-light bg-pure-white shrink-0">
-            <div class="min-w-0">
-              <p class="font-title text-sm text-on-surface-soft truncate">${item.name}</p>
-              <p class="font-body text-xs text-muted-on-light">${item.color} · مقاس <span class="font-mono font-semibold text-on-surface-soft">${item.size || "M"}</span></p>
-              <p class="font-title text-xs text-crimson-accent tabular-nums mt-0.5">${formatPriceAr(item.price * item.qty)}</p>
+            <img src="${item.image || "images/image_2.png"}" alt="${item.name}" class="w-16 h-16 rounded-lg object-cover border border-outline-light bg-pure-white shrink-0">
+            <div class="min-w-0 text-right">
+              <p class="font-extrabold text-sm text-on-surface-soft truncate">${item.name}</p>
+              <p class="font-bold text-xs text-muted-on-light">${item.color} · مقاس <span dir="ltr" class="font-black text-obsidian">${item.size || "M"}</span></p>
+              <div class="text-crimson-accent text-sm mt-0.5">${formatPriceHTML(item.price * item.qty)}</div>
             </div>
           </div>
           <div class="flex flex-col items-end gap-1.5 shrink-0">
-            <button type="button" data-remove-idx="${idx}" aria-label="حذف القطعة" class="text-muted-on-light hover:text-crimson-accent transition-colors">
-              <span class="material-symbols-outlined text-base">delete</span>
+            <button type="button" data-remove-idx="${idx}" aria-label="حذف" class="text-muted-on-light hover:text-crimson-accent">
+              <span class="material-symbols-outlined text-lg">delete</span>
             </button>
-            <div class="flex items-center gap-1">
-              <button type="button" data-qty-idx="${idx}" data-delta="-1" class="w-7 h-7 rounded-full bg-pure-white border border-outline-light font-label text-sm hover:bg-obsidian hover:text-pure-white transition-colors">-</button>
-              <span class="font-mono text-xs tabular-nums px-1.5">${item.qty}</span>
-              <button type="button" data-qty-idx="${idx}" data-delta="1" class="w-7 h-7 rounded-full bg-pure-white border border-outline-light font-label text-sm hover:bg-obsidian hover:text-pure-white transition-colors">+</button>
+            <div class="flex items-center gap-1" dir="ltr">
+              <button type="button" data-qty-idx="${idx}" data-delta="-1" class="w-7 h-7 rounded-full bg-pure-white border border-outline-light font-black text-sm hover:bg-obsidian hover:text-pure-white">-</button>
+              <span class="font-black text-xs px-2">${item.qty}</span>
+              <button type="button" data-qty-idx="${idx}" data-delta="1" class="w-7 h-7 rounded-full bg-pure-white border border-outline-light font-black text-sm hover:bg-obsidian hover:text-pure-white">+</button>
             </div>
           </div>
         `;
@@ -245,22 +247,25 @@ export function initSharedCartAndTracking() {
       });
     }
 
-    if (cartSubtotalEl) cartSubtotalEl.textContent = formatPriceAr(subtotal);
+    if (cartSubtotalEl) cartSubtotalEl.textContent = formatPriceEGP(subtotal);
     if (cartShippingEl) {
       cartShippingEl.textContent =
-        subtotal === 0 ? "٠ ج.م" : shippingFee === 0 ? "مجاني" : formatPriceAr(shippingFee);
+        subtotal === 0 ? "0 EGP" : shippingFee === 0 ? "FREE (مجاني)" : formatPriceEGP(shippingFee);
     }
-    if (cartTotalEl) cartTotalEl.textContent = formatPriceAr(total);
+    if (cartTotalEl) cartTotalEl.textContent = formatPriceEGP(total);
     if (confirmOrderBtn) {
       confirmOrderBtn.disabled = cart.length === 0;
       confirmOrderBtn.classList.toggle("opacity-50", cart.length === 0);
       confirmOrderBtn.classList.toggle("cursor-not-allowed", cart.length === 0);
+      confirmOrderBtn.innerHTML =
+        cart.length > 0
+          ? `<span>تأكيد الطلب الآن ·</span> <span dir="ltr" class="font-black">${formatPriceEGP(total)}</span>`
+          : `<span>تأكيد الطلب الآن</span>`;
     }
   }
 
   subscribeToCart(renderCart);
 
-  // Cart item delegation (+ / - / delete)
   if (cartItemsList) {
     cartItemsList.addEventListener("click", (e) => {
       const qtyBtn = e.target.closest("[data-qty-idx]");
@@ -269,35 +274,31 @@ export function initSharedCartAndTracking() {
         return;
       }
       const removeBtn = e.target.closest("[data-remove-idx]");
-      if (removeBtn) {
-        removeCartItem(Number(removeBtn.dataset.removeIdx));
-      }
+      if (removeBtn) removeCartItem(Number(removeBtn.dataset.removeIdx));
     });
   }
 
-  // Payment Toggle (COD vs Vodafone Cash)
   function setPaymentUI(method) {
     selectedPaymentMethod = method;
     if (!payCodBtn || !payVfBtn || !vfBox) return;
     if (method === "vodafone_cash") {
       vfBox.hidden = false;
       payVfBtn.className =
-        "py-2.5 px-3 rounded-md border-2 border-obsidian bg-warm-sand text-on-warm-sand font-label text-xs flex items-center justify-center gap-1.5";
+        "py-3 px-3 rounded-xl border-2 border-obsidian bg-warm-sand text-obsidian font-extrabold text-xs flex items-center justify-center gap-1.5";
       payCodBtn.className =
-        "py-2.5 px-3 rounded-md border border-outline-light bg-pure-white text-on-pure-white font-label text-xs flex items-center justify-center gap-1.5";
+        "py-3 px-3 rounded-xl border border-outline-light bg-pure-white text-obsidian font-bold text-xs flex items-center justify-center gap-1.5";
     } else {
       vfBox.hidden = true;
       payCodBtn.className =
-        "py-2.5 px-3 rounded-md border-2 border-obsidian bg-warm-sand text-on-warm-sand font-label text-xs flex items-center justify-center gap-1.5";
+        "py-3 px-3 rounded-xl border-2 border-obsidian bg-warm-sand text-obsidian font-extrabold text-xs flex items-center justify-center gap-1.5";
       payVfBtn.className =
-        "py-2.5 px-3 rounded-md border border-outline-light bg-pure-white text-on-pure-white font-label text-xs flex items-center justify-center gap-1.5";
+        "py-3 px-3 rounded-xl border border-outline-light bg-pure-white text-obsidian font-bold text-xs flex items-center justify-center gap-1.5";
     }
   }
 
   if (payCodBtn) payCodBtn.addEventListener("click", () => setPaymentUI("cod"));
   if (payVfBtn) payVfBtn.addEventListener("click", () => setPaymentUI("vodafone_cash"));
 
-  // Receipt File Selection & Preview
   if (receiptInput) {
     receiptInput.addEventListener("change", () => {
       const file = receiptInput.files?.[0] || null;
@@ -315,7 +316,6 @@ export function initSharedCartAndTracking() {
     });
   }
 
-  // Order Submission to Firebase
   if (confirmOrderBtn && checkoutForm) {
     confirmOrderBtn.addEventListener("click", async () => {
       const cart = getCart();
@@ -332,44 +332,43 @@ export function initSharedCartAndTracking() {
       const vodafoneSenderPhone = document.getElementById("vf-sender-phone")?.value?.trim() || "";
 
       if (customerName.length < 3) {
-        showToast("يرجى إدخال الاسم الكامل بشكل صحيح", "error");
+        showToast("يرجى كتابة الاسم الكامل", "error");
         document.getElementById("checkout-name")?.focus();
         return;
       }
 
       const egyptPhoneRegex = /^01[0125][0-9]{8}$/;
       if (!egyptPhoneRegex.test(customerPhone)) {
-        showToast("يرجى إدخال رقم هاتف مصري صحيح مكون من ١١ رقماً (مثال: 01012345678)", "error");
+        showToast("أدخل رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01)", "error");
         document.getElementById("checkout-phone")?.focus();
         return;
       }
 
       if (!governorate) {
-        showToast("يرجى اختيار المحافظة", "error");
+        showToast("يرجى اختيار المحافظة للتوصيل", "error");
         document.getElementById("checkout-governorate")?.focus();
         return;
       }
 
-      if (address.length < 6) {
-        showToast("يرجى كتابة العنوان بالتفصيل لتسهيل التوصيل", "error");
+      if (address.length < 5) {
+        showToast("يرجى كتابة العنوان بالتفصيل للمندوب", "error");
         document.getElementById("checkout-address")?.focus();
         return;
       }
 
       if (selectedPaymentMethod === "vodafone_cash" && !selectedReceiptFile) {
-        showToast("يرجى إرفاق صورة إيصال تحويل فودافون كاش لتأكيد الطلب", "error");
+        showToast("يرجى إرفاق صورة إيصال فودافون كاش", "error");
         return;
       }
 
       const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
       const threshold = Number(storeSettings.freeShippingThreshold || 1500);
-      const baseShipping = Number(storeSettings.shippingFee || 65);
+      const baseShipping = Number(storeSettings.shippingFee || 60);
       const shippingFee = subtotal >= threshold ? 0 : baseShipping;
       const total = subtotal + shippingFee;
 
-      const originalText = confirmOrderBtn.innerHTML;
       confirmOrderBtn.disabled = true;
-      confirmOrderBtn.innerHTML = `<span>جاري تسجيل الطلب في Firebase...</span>`;
+      confirmOrderBtn.innerHTML = `<span>جاري تسجيل الطلب...</span>`;
 
       try {
         const { order } = await submitOrderToFirebase(
@@ -389,6 +388,11 @@ export function initSharedCartAndTracking() {
           selectedPaymentMethod === "vodafone_cash" ? selectedReceiptFile : null
         );
 
+        const waOrderUrl = buildOrderToOwnerWhatsAppUrl(
+          order,
+          storeSettings.whatsappNumber || OWNER_WHATSAPP_INTL
+        );
+
         checkoutForm.reset();
         selectedReceiptFile = null;
         if (receiptPreviewWrap) receiptPreviewWrap.hidden = true;
@@ -396,25 +400,34 @@ export function initSharedCartAndTracking() {
         setPaymentUI("cod");
 
         if (checkoutSectionWrap) checkoutSectionWrap.hidden = true;
+        if (cartFooterTotals) cartFooterTotals.hidden = true;
         if (orderSuccessBox) {
           orderSuccessBox.hidden = false;
           orderSuccessBox.innerHTML = `
-            <div class="rounded-lg bg-surface-soft border border-bronze-gold p-5 flex flex-col items-center text-center gap-3">
-              <span class="w-12 h-12 rounded-full bg-success text-pure-white flex items-center justify-center">
-                <span class="material-symbols-outlined text-2xl">check</span>
+            <div class="rounded-2xl bg-surface-soft border-2 border-bronze-gold p-5 flex flex-col items-center text-center gap-3">
+              <span class="w-14 h-14 rounded-full bg-success text-pure-white flex items-center justify-center">
+                <span class="material-symbols-outlined text-3xl">check</span>
               </span>
-              <h3 class="font-headline text-xl text-on-surface-soft">تم استلام طلبك بنجاح!</h3>
-              <p class="font-body text-sm text-muted-on-light">احتفظ برقم الطلب لمتابعة حالة الشحن في أي وقت:</p>
-              <div class="px-4 py-2 rounded-md bg-obsidian text-bronze-gold font-mono text-base tracking-wider select-all">${order.orderNumber}</div>
-              <div class="w-full text-right text-xs font-body text-muted-on-light border-t border-outline-light pt-3 flex flex-col gap-1">
-                <p><strong>العميل:</strong> ${order.customerName} (${order.customerPhone})</p>
-                <p><strong>العنوان:</strong> ${order.governorate} — ${order.address}</p>
-                <p><strong>طريقة الدفع:</strong> ${
-                  order.paymentMethod === "vodafone_cash" ? "فودافون كاش (تم إرفاق الإيصال)" : "الدفع عند الاستلام"
-                }</p>
-                <p><strong>الإجمالي:</strong> <span class="text-crimson-accent font-title">${formatPriceAr(order.total)}</span></p>
+              <h3 class="font-black text-xl text-obsidian">تم تسجيل طلبك بنجاح!</h3>
+              <div dir="ltr" class="px-4 py-2 rounded-xl bg-obsidian text-bronze-gold font-black text-base tracking-wider select-all">${order.orderNumber}</div>
+              <div class="w-full rounded-xl bg-pure-white border border-outline-light p-3 text-right text-xs font-bold text-obsidian flex flex-col gap-1.5">
+                <div class="flex justify-between"><span>العميل:</span><span>${order.customerName}</span></div>
+                <div class="flex justify-between"><span>التوصيل إلى:</span><span>${order.governorate}</span></div>
+                <div class="flex justify-between items-center border-t border-outline-light pt-1.5">
+                  <span>إجمالي الطلب:</span>
+                  <span dir="ltr" class="text-crimson-accent font-black text-base">${formatPriceEGP(order.total)}</span>
+                </div>
               </div>
-              <button type="button" id="continue-shopping-after-order" class="mt-2 w-full py-2.5 px-4 rounded-full bg-obsidian text-pure-white font-label text-sm hover:bg-bronze-gold hover:text-obsidian transition-colors">
+              <a
+                href="${waOrderUrl}"
+                target="_blank"
+                rel="noopener"
+                class="w-full py-3.5 px-4 rounded-full bg-[#25D366] text-obsidian font-black text-sm hover:brightness-95 transition-all flex items-center justify-center gap-2 shadow-md"
+              >
+                <span class="material-symbols-outlined text-xl">chat</span>
+                <span>إرسال تأكيد الطلب على واتساب (${OWNER_PHONE_DISPLAY})</span>
+              </a>
+              <button type="button" id="continue-shopping-after-order" class="w-full py-2.5 px-4 rounded-full bg-obsidian text-pure-white font-bold text-xs">
                 متابعة التسوق
               </button>
             </div>
@@ -424,17 +437,54 @@ export function initSharedCartAndTracking() {
             ?.addEventListener("click", closeCartDrawer);
         }
 
-        showToast(`تم تسجيل طلبك رقم ${order.orderNumber} بنجاح`, "success");
-      } catch (err) {
+        showToast(`تم تسجيل الطلب ${order.orderNumber} بنجاح!`, "success");
+      } catch (_) {
         showToast("حدث خطأ أثناء إرسال الطلب، حاول مرة أخرى", "error");
       } finally {
         confirmOrderBtn.disabled = false;
-        confirmOrderBtn.innerHTML = originalText;
+        renderCart(getCart());
       }
     });
   }
 
-  // Order Tracking Modal Setup
+  // Order Tracking Modal + Slide-Out Mobile Menu Drawer
+  initMobileSlideDrawer();
+  initOrderTrackingModal();
+
+  return { openCartDrawer, closeCartDrawer };
+}
+
+function initMobileSlideDrawer() {
+  const menuBackdrop = document.getElementById("mobile-drawer-backdrop");
+  const openBtns = document.querySelectorAll("[data-open-mobile-menu]");
+  const closeBtn = document.getElementById("close-mobile-drawer");
+  if (!menuBackdrop) return;
+
+  function openMenu() {
+    menuBackdrop.hidden = false;
+    requestAnimationFrame(() => menuBackdrop.classList.add("is-open"));
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeMenu() {
+    menuBackdrop.classList.remove("is-open");
+    document.body.style.overflow = "";
+    setTimeout(() => {
+      if (!menuBackdrop.classList.contains("is-open")) menuBackdrop.hidden = true;
+    }, 240);
+  }
+
+  openBtns.forEach((b) => b.addEventListener("click", openMenu));
+  closeBtn?.addEventListener("click", closeMenu);
+  menuBackdrop.addEventListener("click", (e) => {
+    if (e.target === menuBackdrop) closeMenu();
+  });
+  menuBackdrop.querySelectorAll("a, [data-close-on-tap]").forEach((el) => {
+    el.addEventListener("click", closeMenu);
+  });
+}
+
+function initOrderTrackingModal() {
   const trackModal = document.getElementById("track-order-modal");
   const openTrackBtns = document.querySelectorAll("[data-open-track-order]");
   const closeTrackBtn = document.getElementById("close-track-modal");
@@ -470,13 +520,13 @@ export function initSharedCartAndTracking() {
       if (!inputVal) return;
 
       trackResultBox.hidden = false;
-      trackResultBox.innerHTML = `<p class="font-body text-sm text-muted-on-dark">جاري البحث في قاعدة بيانات Firebase...</p>`;
+      trackResultBox.innerHTML = `<p class="font-bold text-sm text-muted-on-dark text-center">جاري البحث عن طلبك...</p>`;
 
       const found = await findOrderInFirebase(inputVal);
       if (!found) {
         trackResultBox.innerHTML = `
-          <div class="rounded-md bg-obsidian border border-crimson-accent p-4 text-sm text-pure-white">
-            لم يتم العثور على طلب بهذا الرقم (<span class="font-mono">${inputVal}</span>). تأكد من كتابة الرقم بالصيغة <span class="font-mono text-bronze-gold">ARK-123456</span>.
+          <div class="rounded-xl bg-obsidian border border-crimson-accent p-4 text-sm font-bold text-pure-white text-center">
+            لم يتم العثور على طلب بالرقم <span dir="ltr" class="text-bronze-gold">${inputVal}</span>
           </div>
         `;
         return;
@@ -491,19 +541,20 @@ export function initSharedCartAndTracking() {
       };
 
       trackResultBox.innerHTML = `
-        <div class="rounded-md bg-obsidian border border-outline-dark p-4 flex flex-col gap-2 text-sm">
+        <div class="rounded-xl bg-obsidian border border-bronze-gold/40 p-4 flex flex-col gap-2.5 text-sm">
           <div class="flex items-center justify-between">
-            <span class="font-mono text-bronze-gold font-semibold">${found.orderNumber}</span>
-            <span class="px-3 py-1 rounded-full bg-bronze-gold text-obsidian font-label text-xs">${
+            <span dir="ltr" class="font-black text-bronze-gold">${found.orderNumber}</span>
+            <span class="px-3 py-1 rounded-full bg-bronze-gold text-obsidian font-extrabold text-xs">${
               statusLabels[found.status] || "قيد المراجعة"
             }</span>
           </div>
-          <p class="text-muted-on-dark">العميل: <strong class="text-pure-white">${found.customerName}</strong> · ${found.governorate}</p>
-          <p class="text-muted-on-dark">عدد القطع: <strong class="text-pure-white">${found.itemCount || found.items?.length || 1}</strong> · الإجمالي: <strong class="text-bronze-gold">${formatPriceAr(found.total)}</strong></p>
+          <p class="text-muted-on-dark font-bold">العميل: <strong class="text-pure-white">${found.customerName}</strong> · ${found.governorate}</p>
+          <div class="flex items-center justify-between border-t border-outline-dark pt-2">
+            <span class="text-muted-on-dark font-bold">إجمالي الطلب:</span>
+            <span dir="ltr" class="font-black text-bronze-gold text-base">${formatPriceEGP(found.total)}</span>
+          </div>
         </div>
       `;
     });
   }
-
-  return { openCartDrawer, closeCartDrawer };
 }

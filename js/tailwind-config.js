@@ -1,9 +1,8 @@
 /**
  * ARKAN | أركان — Shared Tailwind CSS Configuration
- * Linked across index.html, product.html, and admin.html
+ * IMPORTANT: Loaded AFTER https://cdn.tailwindcss.com so custom tokens apply properly!
  */
-globalThis.tailwind = globalThis.tailwind || {};
-globalThis.tailwind.config = {
+tailwind.config = {
   darkMode: 'class',
   theme: {
     extend: {
@@ -26,69 +25,21 @@ globalThis.tailwind.config = {
         'on-olive-badge': '#FFFFFF',
         'surface-soft': '#F9EFE4',
         'on-surface-soft': '#1F1B14',
-        'outline-dark': '#2F3035',
-        'outline-light': '#CEC5BA',
-        'muted-on-dark': '#AAABB0',
-        'muted-on-light': '#4C463E',
+        'outline-dark': '#2A2E37',
+        'outline-light': '#D5CCC0',
+        'muted-on-dark': '#B8BAC0',
+        'muted-on-light': '#4A443C',
         'success': '#2E6F40',
-        'on-success': '#FFFFFF',
-        'warning': '#B45309',
-        'on-warning': '#FFFFFF',
-        'error': '#BA1A1A',
-        'on-error': '#FFFFFF',
-      },
-      borderRadius: {
-        'sm': '4px',
-        'DEFAULT': '8px',
-        'md': '12px',
-        'lg': '16px',
-        'xl': '24px',
-        'full': '9999px',
-      },
-      spacing: {
-        'gutter-xs': '4px',
-        'gutter-sm': '8px',
-        'gutter-md': '16px',
-        'gutter-lg': '24px',
-        'gutter-xl': '32px',
-        'section': '64px',
-        'page-margin': '32px',
       },
       fontFamily: {
+        'sans': ['"Cairo"', 'sans-serif'],
         'display': ['"Cairo"', 'sans-serif'],
         'headline': ['"Cairo"', 'sans-serif'],
         'title': ['"Cairo"', 'sans-serif'],
-        'body': ['"Readex Pro"', 'sans-serif'],
+        'body': ['"Cairo"', 'sans-serif'],
         'label': ['"Cairo"', 'sans-serif'],
-        'mono': ['"JetBrains Mono"', 'monospace'],
-      },
-      fontSize: {
-        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '0px', fontWeight: '800' }],
-        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '800' }],
-        'display-md': ['44px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '800' }],
-        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '800' }],
-        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '700' }],
-        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
-        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
-        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
-        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
-        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
-        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
-        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
-        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
-        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '600' }],
-        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
-      },
-      transitionDuration: {
-        'state-change': '150ms',
-        'surface-enter': '250ms',
-        'surface-exit': '180ms',
-      },
-      transitionTimingFunction: {
-        'state-change': 'ease-out',
-        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
-      },
-    },
-  },
+        'mono': ['"JetBrains Mono"', '"Cairo"', 'monospace'],
+      }
+    }
+  }
 };
