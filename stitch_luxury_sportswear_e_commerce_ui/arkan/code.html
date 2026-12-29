@@ -1,0 +1,709 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARKAN | أركان — متجر الملابس الرياضية الفاخرة</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'obsidian': '#0F1115',
+        'on-obsidian': '#FFFFFF',
+        'charcoal-slate': '#1A1D24',
+        'on-charcoal-slate': '#F9EFE4',
+        'pure-white': '#FFFFFF',
+        'on-pure-white': '#0F1115',
+        'warm-sand': '#EAE0D5',
+        'on-warm-sand': '#1F1B14',
+        'sand-taupe': '#D4C5B4',
+        'on-sand-taupe': '#1F1B14',
+        'bronze-gold': '#C5A059',
+        'on-bronze-gold': '#0F1115',
+        'crimson-accent': '#9E1B32',
+        'on-crimson-accent': '#FFFFFF',
+        'olive-badge': '#3D4A30',
+        'on-olive-badge': '#FFFFFF',
+        'surface-soft': '#F9EFE4',
+        'on-surface-soft': '#1F1B14',
+        'outline-dark': '#2F3035',
+        'outline-light': '#CEC5BA',
+        'muted-on-dark': '#AAABB0',
+        'muted-on-light': '#4C463E',
+        'success': '#2E6F40',
+        'on-success': '#FFFFFF',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Cairo"', 'sans-serif'],
+        'headline': ['"Cairo"', 'sans-serif'],
+        'title': ['"Cairo"', 'sans-serif'],
+        'body': ['"Readex Pro"', 'sans-serif'],
+        'label': ['"Cairo"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '0px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '800' }],
+        'display-md': ['44px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '800' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-obsidian text-on-obsidian font-body antialiased selection:bg-bronze-gold selection:text-on-bronze-gold">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-obsidian border-b border-outline-dark">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin h-20 flex items-center justify-between gap-gutter-lg">
+      <!-- Brand Mark -->
+      <a href="#hero" class="flex items-center gap-gutter-sm shrink-0">
+        <span class="w-9 h-9 rounded-md bg-bronze-gold text-on-bronze-gold flex items-center justify-center font-display text-title-lg">أ</span>
+        <div class="flex flex-col">
+          <span class="font-display text-title-lg text-on-obsidian leading-none">أركان</span>
+          <span class="font-mono text-label-sm text-bronze-gold tracking-widest">ARKAN</span>
+        </div>
+      </a>
+
+      <!-- Primary Category Navigation -->
+      <nav aria-label="التصنيفات الرئيسية" class="hidden lg:flex items-center gap-gutter-lg">
+        <a href="#mens-tees" class="font-label text-label-lg text-on-obsidian hover:text-bronze-gold transition-colors duration-state-change">رجالي / شبابي</a>
+        <a href="#womens-compression" class="font-label text-label-lg text-on-obsidian hover:text-bronze-gold transition-colors duration-state-change">حريمي</a>
+        <a href="#mens-tees" class="font-label text-label-lg text-on-obsidian hover:text-bronze-gold transition-colors duration-state-change">تيشيرتات</a>
+        <a href="#striped-shorts" class="font-label text-label-lg text-on-obsidian hover:text-bronze-gold transition-colors duration-state-change">شورتات مخططة</a>
+        <a href="#womens-compression" class="font-label text-label-lg text-on-obsidian hover:text-bronze-gold transition-colors duration-state-change">استريتشات</a>
+        <a href="#mens-tees" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-bronze-gold hover:text-warm-sand transition-colors duration-state-change">
+          <span>وصلنا حديثاً</span>
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="جديد" class="inline-block w-2 h-2 rounded-full bg-crimson-accent"></span>
+        </a>
+      </nav>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <a href="#size-finder" class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border border-outline-dark text-on-obsidian font-label text-label-md hover:border-bronze-gold transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">straighten</span>
+          <span>دليل المقاسات</span>
+        </a>
+        <button id="open-cart-btn" type="button" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="فتح سلة التسوق" class="relative inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-charcoal-slate border border-outline-dark text-on-obsidian hover:border-bronze-gold transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">shopping_bag</span>
+          <span class="font-label text-label-md">السلة</span>
+          <span id="cart-count-badge" data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center min-w-5 h-5 px-gutter-xs rounded-full bg-crimson-accent text-on-crimson-accent font-label tabular-nums">
+            <span data-design-text-token="label-sm">2</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- HERO SECTION (Obsidian #0F1115) -->
+    <section id="hero" class="relative bg-obsidian text-on-obsidian overflow-hidden">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <!-- Editorial Copy -->
+        <div class="lg:col-span-6 flex flex-col gap-gutter-lg z-10">
+          <div class="inline-flex items-center gap-gutter-sm self-start px-gutter-md py-gutter-xs rounded-full bg-charcoal-slate border border-outline-dark">
+            <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-crimson-accent text-on-crimson-accent font-label">
+              <span data-design-text-token="label-sm">إصدار ٢٠٢٦</span>
+            </span>
+            <span class="font-label text-label-md text-warm-sand">توصيل سريع وفودافون كاش</span>
+          </div>
+
+          <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-obsidian text-balance">
+            أداء رياضي فائق بتصميم عربي فاخر
+          </h1>
+
+          <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-muted-on-dark max-w-prose text-pretty">
+            تشكيلة متكاملة للشباب والنساء تجمع بين فخامة الأسود الفحمي ودفء البيج الرملي: تيشيرتات تقنية، شورتات مخططة جانبياً، واستريتشات ضاغطة تمنحك ثباتاً لا مثيل له.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+            <a href="#mens-tees" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-sm rounded-full bg-bronze-gold text-on-bronze-gold font-label transition-colors duration-state-change ease-state-change hover:bg-warm-sand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bronze-gold">
+              <span data-design-text-token="label-lg">تسوق المجموعة الآن</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+            </a>
+
+            <a href="#striped-shorts" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-sm rounded-full bg-charcoal-slate text-on-charcoal-slate border border-outline-dark font-label transition-colors duration-state-change ease-state-change hover:border-bronze-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bronze-gold">
+              <span data-design-text-token="label-lg">الشورتات المخططة</span>
+            </a>
+          </div>
+
+          <!-- Key Category Pills -->
+          <div class="grid grid-cols-3 gap-gutter-md pt-gutter-md border-t border-outline-dark">
+            <div>
+              <p class="font-headline text-title-lg text-bronze-gold tabular-nums">+٤٥</p>
+              <p class="font-body text-body-md text-muted-on-dark">قطعة حصرية</p>
+            </div>
+            <div>
+              <p class="font-headline text-title-lg text-on-obsidian tabular-nums">٤ ألوان</p>
+              <p class="font-body text-body-md text-muted-on-dark">أحمر · زيتي · بيج · أبيض</p>
+            </div>
+            <div>
+              <p class="font-headline text-title-lg text-on-obsidian">استبدال فوري</p>
+              <p class="font-body text-body-md text-muted-on-dark">خلال ١٤ يوماً</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Editorial Hero Visual -->
+        <div class="lg:col-span-6 relative">
+          <div class="rounded-xl overflow-hidden border border-outline-dark bg-charcoal-slate">
+            <img src="images/image_1.png" alt="عارضو أزياء أركان بالملابس الرياضية الفاخرة بالأحمر الداكن والزيتي والشورت المخطط" class="w-full h-[460px] object-cover">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: ATHLETIC T-SHIRTS ON PURE WHITE (#FFFFFF) -->
+    <section id="mens-tees" class="bg-pure-white text-on-pure-white py-section">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin flex flex-col gap-gutter-xl">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md border-b border-outline-light pb-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-crimson-accent">قسم التيشيرتات الرياضية · رجالي وشبابي</span>
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-pure-white">تيشيرتات الأداء العالي</h2>
+          </div>
+          <p class="font-body text-body-md text-muted-on-light max-w-md">
+            مصممة بأقمشة مسامية خفيفة الوزن مع تباين لوني جريء يبرز في الجيم والشارع. اختر لونك المفضل مباشرة من البطاقة.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+          <!-- Product Card 1: Crimson Tee -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="product-card h-full rounded-lg bg-pure-white text-on-pure-white border border-outline-light overflow-hidden p-gutter-md flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="relative rounded-md overflow-hidden bg-surface-soft">
+                <img src="images/image_2.png" alt="تيشيرت أركان الأدائي بلون أحمر داكن" class="w-full h-72 object-cover">
+                <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="absolute top-3 right-3 inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-crimson-accent text-on-crimson-accent font-label">
+                  <span data-design-text-token="label-sm">الأكثر مبيعاً</span>
+                </span>
+              </div>
+
+              <header class="flex flex-col gap-gutter-xs">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-pure-white">تيشيرت أركان برو — أحمر داكن</h3>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-pure-white tabular-nums shrink-0">٨٩٠ ج.م</span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-muted-on-light">قصة مريحة · تهوية ليزرية · خامة سريعة الجفاف</p>
+              </header>
+
+              <!-- Interactive Swatches -->
+              <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+                <div class="flex items-center gap-gutter-sm" role="group" aria-label="اختيار اللون">
+                  <button type="button" data-color="أحمر داكن" aria-label="أحمر داكن" class="swatch-btn w-6 h-6 rounded-full bg-crimson-accent ring-2 ring-offset-2 ring-obsidian"></button>
+                  <button type="button" data-color="زيتي غامق" aria-label="زيتي غامق" class="swatch-btn w-6 h-6 rounded-full bg-olive-badge border border-outline-light"></button>
+                  <button type="button" data-color="بيج رملي" aria-label="بيج رملي" class="swatch-btn w-6 h-6 rounded-full bg-warm-sand border border-outline-light"></button>
+                  <button type="button" data-color="أبيض نقي" aria-label="أبيض نقي" class="swatch-btn w-6 h-6 rounded-full bg-pure-white border border-outline-light"></button>
+                </div>
+                <span class="selected-color-label font-label text-label-md text-muted-on-light">أحمر داكن</span>
+              </div>
+            </div>
+
+            <footer>
+              <button type="button" data-add-name="تيشيرت أركان برو" data-add-price="890" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="quick-add-btn inline-flex items-center justify-center gap-gutter-sm w-full px-gutter-md py-gutter-sm rounded-md bg-obsidian text-on-obsidian font-label transition-colors duration-state-change ease-state-change hover:bg-bronze-gold hover:text-on-bronze-gold">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
+                <span data-design-text-token="label-lg">إضافة سريعة</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Product Card 2: Warm Beige / White Tee -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="product-card h-full rounded-lg bg-pure-white text-on-pure-white border border-outline-light overflow-hidden p-gutter-md flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="relative rounded-md overflow-hidden bg-warm-sand">
+                <img src="images/image_3.png" alt="تيشيرت ساند ستريت بلون بيج رملي" class="w-full h-72 object-cover">
+                <span data-component-id="badge-olive" data-component-type="badge" data-component-variant="status" role="status" class="absolute top-3 right-3 inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-olive-badge text-on-olive-badge font-label">
+                  <span data-design-text-token="label-sm">وصلنا حديثاً</span>
+                </span>
+              </div>
+
+              <header class="flex flex-col gap-gutter-xs">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-pure-white">تيشيرت ساند ستريت — بيج</h3>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-pure-white tabular-nums shrink-0">٨٥٠ ج.م</span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-muted-on-light">قطن تقني ثقيل الوزن · قصة أوفرسايز فاخرة</p>
+              </header>
+
+              <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+                <div class="flex items-center gap-gutter-sm" role="group" aria-label="اختيار اللون">
+                  <button type="button" data-color="بيج رملي" aria-label="بيج رملي" class="swatch-btn w-6 h-6 rounded-full bg-warm-sand ring-2 ring-offset-2 ring-obsidian"></button>
+                  <button type="button" data-color="أبيض نقي" aria-label="أبيض نقي" class="swatch-btn w-6 h-6 rounded-full bg-pure-white border border-outline-light"></button>
+                  <button type="button" data-color="أسود فحمي" aria-label="أسود فحمي" class="swatch-btn w-6 h-6 rounded-full bg-obsidian border border-outline-light"></button>
+                  <button type="button" data-color="أحمر داكن" aria-label="أحمر داكن" class="swatch-btn w-6 h-6 rounded-full bg-crimson-accent border border-outline-light"></button>
+                </div>
+                <span class="selected-color-label font-label text-label-md text-muted-on-light">بيج رملي</span>
+              </div>
+            </div>
+
+            <footer>
+              <button type="button" data-add-name="تيشيرت ساند ستريت" data-add-price="850" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="quick-add-btn inline-flex items-center justify-center gap-gutter-sm w-full px-gutter-md py-gutter-sm rounded-md bg-obsidian text-on-obsidian font-label transition-colors duration-state-change ease-state-change hover:bg-bronze-gold hover:text-on-bronze-gold">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
+                <span data-design-text-token="label-lg">إضافة سريعة</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Product Card 3: Olive Performance Set -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="product-card h-full rounded-lg bg-pure-white text-on-pure-white border border-outline-light overflow-hidden p-gutter-md flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="relative rounded-md overflow-hidden bg-obsidian">
+                <img src="images/image_4.png" alt="تيشيرت زيتي غامق للتمارين المكثفة" class="w-full h-72 object-cover">
+                <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="absolute top-3 right-3 inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-crimson-accent text-on-crimson-accent font-label">
+                  <span data-design-text-token="label-sm">جديد</span>
+                </span>
+              </div>
+
+              <header class="flex flex-col gap-gutter-xs">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-pure-white">تيشيرت كومبريشن — زيتي غامق</h3>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-pure-white tabular-nums shrink-0">٩٤٠ ج.م</span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-muted-on-light">دعم عضلي متوازن · خياطة مسطحة ضد الاحتكاك</p>
+              </header>
+
+              <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+                <div class="flex items-center gap-gutter-sm" role="group" aria-label="اختيار اللون">
+                  <button type="button" data-color="زيتي غامق" aria-label="زيتي غامق" class="swatch-btn w-6 h-6 rounded-full bg-olive-badge ring-2 ring-offset-2 ring-obsidian"></button>
+                  <button type="button" data-color="أسود فحمي" aria-label="أسود فحمي" class="swatch-btn w-6 h-6 rounded-full bg-obsidian border border-outline-light"></button>
+                  <button type="button" data-color="أبيض نقي" aria-label="أبيض نقي" class="swatch-btn w-6 h-6 rounded-full bg-pure-white border border-outline-light"></button>
+                  <button type="button" data-color="أحمر داكن" aria-label="أحمر داكن" class="swatch-btn w-6 h-6 rounded-full bg-crimson-accent border border-outline-light"></button>
+                </div>
+                <span class="selected-color-label font-label text-label-md text-muted-on-light">زيتي غامق</span>
+              </div>
+            </div>
+
+            <footer>
+              <button type="button" data-add-name="تيشيرت كومبريشن زيتي" data-add-price="940" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="quick-add-btn inline-flex items-center justify-center gap-gutter-sm w-full px-gutter-md py-gutter-sm rounded-md bg-obsidian text-on-obsidian font-label transition-colors duration-state-change ease-state-change hover:bg-bronze-gold hover:text-on-bronze-gold">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
+                <span data-design-text-token="label-lg">إضافة سريعة</span>
+              </button>
+            </footer>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: SIDE-STRIPED SHORTS ON WARM SAND (#EAE0D5) -->
+    <section id="striped-shorts" class="bg-warm-sand text-on-warm-sand py-section">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <!-- Zoom-in Stitch & Stripe Detail Visual -->
+        <div class="lg:col-span-6 flex flex-col gap-gutter-md">
+          <div class="relative rounded-lg overflow-hidden border border-outline-light bg-pure-white">
+            <img src="images/image_5.png" alt="تفاصيل الخياطة والخطوط الجانبية في شورت أركان الرياضي" class="w-full h-[460px] object-cover">
+            <div class="p-gutter-md bg-obsidian text-on-obsidian flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-bronze-gold" aria-hidden="true">zoom_in</span>
+                <span class="font-label text-label-lg">تقريب تفصيلي: خطوط جانبية محاكة بدقة</span>
+              </div>
+              <span class="font-mono text-mono-sm text-bronze-gold">4-WAY STRETCH</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Side-Striped Shorts Copy + Cards -->
+        <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-crimson-accent">قسم الشورتات المخططة جانبياً</span>
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-warm-sand">شورتات بخطوط جانبية متباينة</h2>
+            <p class="font-body text-body-lg text-muted-on-light text-pretty">
+              تباين حاد بين الأسود الفحمي والخطوط الجانبية البيضاء والبيج مع جيوب بسحاب خفي وخياطة مقواة للتمارين الثقيلة.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md items-stretch">
+            <!-- Shorts Card 1 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="product-card h-full rounded-lg bg-pure-white text-on-pure-white border border-outline-light p-gutter-md flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between">
+                  <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-crimson-accent text-on-crimson-accent font-label">
+                    <span data-design-text-token="label-sm">الأكثر طلباً</span>
+                  </span>
+                  <span class="font-title text-title-md text-on-pure-white tabular-nums">٧٨٠ ج.م</span>
+                </div>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg">شورت أركان — خط أبيض</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-muted-on-light">أسود فحمي مع شريط جانبي أبيض مزدوج</p>
+                <div class="flex items-center justify-between pt-gutter-xs">
+                  <div class="flex items-center gap-gutter-sm">
+                    <button type="button" data-color="أسود / خط أبيض" aria-label="أسود مع خط أبيض" class="swatch-btn w-5 h-5 rounded-full bg-obsidian ring-2 ring-offset-2 ring-obsidian"></button>
+                    <button type="button" data-color="أسود / خط بيج" aria-label="أسود مع خط بيج" class="swatch-btn w-5 h-5 rounded-full bg-sand-taupe border border-outline-light"></button>
+                  </div>
+                  <span class="selected-color-label font-label text-label-md text-muted-on-light">أسود / خط أبيض</span>
+                </div>
+              </div>
+              <button type="button" data-add-name="شورت أركان مخطط" data-add-price="780" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="quick-add-btn inline-flex items-center justify-center gap-gutter-sm w-full px-gutter-md py-gutter-sm rounded-md bg-obsidian text-on-obsidian font-label transition-colors duration-state-change hover:bg-bronze-gold hover:text-on-bronze-gold">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
+                <span data-design-text-token="label-lg">إضافة سريعة</span>
+              </button>
+            </article>
+
+            <!-- Shorts Card 2 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="product-card h-full rounded-lg bg-pure-white text-on-pure-white border border-outline-light p-gutter-md flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between">
+                  <span data-component-id="badge-olive" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-olive-badge text-on-olive-badge font-label">
+                    <span data-design-text-token="label-sm">جديد</span>
+                  </span>
+                  <span class="font-title text-title-md text-on-pure-white tabular-nums">٨٢٠ ج.م</span>
+                </div>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg">شورت ساند — خط بيج</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-muted-on-light">نسيج مرن خفيف مع بطانة داخلية مريحة</p>
+                <div class="flex items-center justify-between pt-gutter-xs">
+                  <div class="flex items-center gap-gutter-sm">
+                    <button type="button" data-color="بيج / خط أسود" aria-label="بيج مع خط أسود" class="swatch-btn w-5 h-5 rounded-full bg-warm-sand ring-2 ring-offset-2 ring-obsidian"></button>
+                    <button type="button" data-color="أبيض / خط أسود" aria-label="أبيض مع خط أسود" class="swatch-btn w-5 h-5 rounded-full bg-pure-white border border-outline-light"></button>
+                  </div>
+                  <span class="selected-color-label font-label text-label-md text-muted-on-light">بيج / خط أسود</span>
+                </div>
+              </div>
+              <button type="button" data-add-name="شورت ساند مخطط" data-add-price="820" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="quick-add-btn inline-flex items-center justify-center gap-gutter-sm w-full px-gutter-md py-gutter-sm rounded-md bg-obsidian text-on-obsidian font-label transition-colors duration-state-change hover:bg-bronze-gold hover:text-on-bronze-gold">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
+                <span data-design-text-token="label-lg">إضافة سريعة</span>
+              </button>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: WOMEN'S COMPRESSION LEGGINGS + SIZE FINDER + COMPLETE THE LOOK (Obsidian #0F1115) -->
+    <section id="womens-compression" class="bg-obsidian text-on-obsidian py-section border-t border-outline-dark">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin flex flex-col gap-gutter-xl">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-bronze-gold">قسم الحريمي والملابس الضاغطة</span>
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-obsidian">استريتشات الأداء والدعم العالي</h2>
+          </div>
+          <p class="font-body text-body-md text-muted-on-dark max-w-md">
+            تصميم نحتي عالي الخصر يوفر دعماً متدرجاً ومرونة فائقة بدون شفافية أثناء التمرين.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+          <!-- Featured Leggings Card -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-5 rounded-lg bg-charcoal-slate text-on-charcoal-slate border border-outline-dark overflow-hidden p-gutter-md flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="relative rounded-md overflow-hidden bg-obsidian">
+                <img src="images/image_6.png" alt="استريتش حريمي ضاغط عالي الخصر بلون أسود فحمي" class="w-full h-80 object-cover">
+                <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="absolute top-3 right-3 inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-crimson-accent text-on-crimson-accent font-label">
+                  <span data-design-text-token="label-sm">دعم عالي · Squat-Proof</span>
+                </span>
+              </div>
+              <div class="flex items-start justify-between gap-gutter-sm">
+                <div>
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-charcoal-slate">ليجنز سكالبت الضاغط</h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-muted-on-dark">درجة الدعم: عالي (٥/٥) · مرونة رباعية</p>
+                </div>
+                <span class="font-title text-title-lg text-bronze-gold tabular-nums">١٬١٥٠ ج.م</span>
+              </div>
+            </div>
+            <button type="button" data-add-name="ليجنز سكالبت الضاغط" data-add-price="1150" data-color="أسود فحمي" class="quick-add-btn inline-flex items-center justify-center gap-gutter-sm w-full px-gutter-md py-gutter-sm rounded-md bg-bronze-gold text-on-bronze-gold font-label transition-colors duration-state-change hover:bg-warm-sand">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
+              <span data-design-text-token="label-lg">إضافة للسلة</span>
+            </button>
+          </article>
+
+          <!-- Interactive Size Finder + Complete the Look -->
+          <div class="lg:col-span-7 flex flex-col gap-gutter-lg justify-between">
+            <!-- Interactive Size Finder -->
+            <div id="size-finder" class="rounded-lg bg-charcoal-slate border border-outline-dark p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-bronze-gold" aria-hidden="true">straighten</span>
+                  <h3 class="font-title text-title-lg text-on-charcoal-slate">اعرف مقاسك المثالي في ثوانٍ</h3>
+                </div>
+                <span id="recommended-size-pill" class="px-gutter-md py-gutter-xs rounded-full bg-bronze-gold text-on-bronze-gold font-mono text-mono-sm">المقاس المقترح: M</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-muted-on-dark">الطول (سم): <strong id="height-val" class="text-on-charcoal-slate tabular-nums">172</strong></span>
+                  <input id="height-input" type="range" min="150" max="195" value="172" class="accent-bronze-gold w-full">
+                </label>
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-muted-on-dark">الوزن (كجم): <strong id="weight-val" class="text-on-charcoal-slate tabular-nums">68</strong></span>
+                  <input id="weight-input" type="range" min="45" max="115" value="68" class="accent-bronze-gold w-full">
+                </label>
+              </div>
+            </div>
+
+            <!-- Complete the Look Bundle -->
+            <div data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="rounded-lg bg-warm-sand text-on-warm-sand border border-outline-light p-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-crimson-accent">أكمل الإطلالة · تنسيق مقترح</span>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-warm-sand">تيشيرت ساند بيج + شورت مخطط أسود</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-muted-on-light">احصل على الطقم المتناسق بخصم ١٥٪ عند إضافته معاً.</p>
+              </div>
+              <button type="button" data-add-name="طقم أركان الكامل (تيشيرت + شورت)" data-add-price="1385" data-color="بيج وأسود" class="quick-add-btn shrink-0 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-obsidian text-on-obsidian font-label transition-colors duration-state-change hover:bg-bronze-gold hover:text-on-bronze-gold">
+                <span data-design-text-token="label-lg">أضف الطقم · ١٬٣٨٥ ج.م</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER (Obsidian #0F1115) -->
+  <footer class="bg-obsidian text-on-obsidian border-t border-outline-dark py-gutter-xl">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin flex flex-col md:flex-row items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="font-display text-title-lg text-bronze-gold">ARKAN | أركان</span>
+        <span class="font-body text-body-md text-muted-on-dark">— ملابس رياضية فاخرة للشباب والنساء</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-gutter-md font-label text-label-md text-muted-on-dark">
+        <span>الدفع عند الاستلام</span>
+        <span>·</span>
+        <span>فودافون كاش</span>
+        <span>·</span>
+        <span>شحن لجميع المحافظات</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SLIDE-OVER CART & CHECKOUT DRAWER (RTL Left Side) -->
+  <div id="cart-backdrop" hidden class="fixed inset-0 z-50 bg-obsidian/70 flex justify-end">
+    <aside id="cart-drawer" aria-label="سلة التسوق وإتمام الطلب" class="w-full max-w-md min-h-[1024px] bg-pure-white text-on-pure-white border-r border-outline-light p-gutter-lg flex flex-col justify-between gap-gutter-lg overflow-y-auto" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between border-b border-outline-light pb-gutter-md">
+          <h2 class="font-headline text-headline-md text-on-pure-white">سلة التسوق</h2>
+          <button id="close-cart-btn" type="button" aria-label="إغلاق السلة" class="w-9 h-9 rounded-full bg-warm-sand text-on-warm-sand flex items-center justify-center hover:bg-obsidian hover:text-on-obsidian transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Cart Items List -->
+        <div id="cart-items-list" class="flex flex-col gap-gutter-sm"></div>
+
+        <!-- Checkout Form -->
+        <form id="checkout-form" class="flex flex-col gap-gutter-md border-t border-outline-light pt-gutter-md">
+          <h3 class="font-title text-title-md text-on-pure-white">بيانات الشحن والدفع</h3>
+          <input type="text" placeholder="الاسم الكامل" class="w-full rounded-md border border-outline-light bg-pure-white px-gutter-md py-gutter-sm font-body text-body-md text-on-pure-white focus:border-obsidian focus:ring-obsidian">
+          <input type="tel" placeholder="رقم الهاتف (مثال: 010xxxxxxxx)" class="w-full rounded-md border border-outline-light bg-pure-white px-gutter-md py-gutter-sm font-body text-body-md text-on-pure-white focus:border-obsidian focus:ring-obsidian">
+          <input type="text" placeholder="العنوان بالتفصيل والمحافظة" class="w-full rounded-md border border-outline-light bg-pure-white px-gutter-md py-gutter-sm font-body text-body-md text-on-pure-white focus:border-obsidian focus:ring-obsidian">
+
+          <!-- Payment Method Toggle -->
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <button type="button" id="pay-cod-btn" class="py-gutter-sm px-gutter-sm rounded-md border-2 border-obsidian bg-warm-sand text-on-warm-sand font-label text-label-md">
+              الدفع عند الاستلام
+            </button>
+            <button type="button" id="pay-vf-btn" class="py-gutter-sm px-gutter-sm rounded-md border border-outline-light bg-pure-white text-on-pure-white font-label text-label-md">
+              فودافون كاش
+            </button>
+          </div>
+
+          <!-- Vodafone Cash Receipt Upload Box -->
+          <div id="vf-receipt-box" hidden class="rounded-md bg-warm-sand border border-outline-light p-gutter-md flex flex-col gap-gutter-xs">
+            <p class="font-label text-label-md text-on-warm-sand">رقم التحويل: <span class="font-mono text-crimson-accent">0109-442-8810</span></p>
+            <label class="flex items-center justify-center gap-gutter-xs py-gutter-sm px-gutter-md rounded-md border border-dashed border-obsidian bg-pure-white cursor-pointer font-label text-label-md text-on-pure-white">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload_file</span>
+              <span>رفع صورة إيصال التحويل</span>
+              <input type="file" accept="image/*" class="sr-only">
+            </label>
+          </div>
+        </form>
+      </div>
+
+      <div class="border-t border-outline-light pt-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between font-title text-title-lg">
+          <span>الإجمالي:</span>
+          <span id="cart-total-display" class="tabular-nums text-crimson-accent">١٬٦٧٠ ج.م</span>
+        </div>
+        <button type="button" id="confirm-order-btn" class="w-full py-gutter-sm px-gutter-lg rounded-full bg-obsidian text-on-obsidian font-label text-label-lg hover:bg-bronze-gold hover:text-on-bronze-gold transition-colors">
+          تأكيد الطلب الآن
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    (function () {
+      const cart = [
+        { name: 'تيشيرت أركان برو', color: 'أحمر داكن', price: 890, qty: 1 },
+        { name: 'شورت أركان مخطط', color: 'أسود / خط أبيض', price: 780, qty: 1 }
+      ];
+
+      const cartBackdrop = document.getElementById('cart-backdrop');
+      const cartItemsList = document.getElementById('cart-items-list');
+      const cartTotalDisplay = document.getElementById('cart-total-display');
+      const cartCountBadge = document.getElementById('cart-count-badge').querySelector('span');
+
+      function renderCart() {
+        cartItemsList.innerHTML = '';
+        let total = 0;
+        let count = 0;
+        cart.forEach((item, idx) => {
+          total += item.price * item.qty;
+          count += item.qty;
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-md bg-surface-soft border border-outline-light';
+          row.innerHTML = `
+            <div>
+              <p class="font-title text-label-lg text-on-surface-soft">${item.name}</p>
+              <p class="font-body text-label-md text-muted-on-light">${item.color} · <span class="tabular-nums">${item.price} ج.م</span></p>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" data-idx="${idx}" data-delta="-1" class="qty-btn w-7 h-7 rounded-full bg-pure-white border border-outline-light font-label">-</button>
+              <span class="font-mono text-label-md tabular-nums px-1">${item.qty}</span>
+              <button type="button" data-idx="${idx}" data-delta="1" class="qty-btn w-7 h-7 rounded-full bg-pure-white border border-outline-light font-label">+</button>
+            </div>
+          `;
+          cartItemsList.appendChild(row);
+        });
+        cartCountBadge.textContent = String(count);
+        cartTotalDisplay.textContent = total.toLocaleString('ar-EG') + ' ج.م';
+      }
+
+      document.getElementById('open-cart-btn').addEventListener('click', () => {
+        renderCart();
+        cartBackdrop.hidden = false;
+      });
+      document.getElementById('close-cart-btn').addEventListener('click', () => {
+        cartBackdrop.hidden = true;
+      });
+
+      cartItemsList.addEventListener('click', (e) => {
+        const btn = e.target.closest('.qty-btn');
+        if (!btn) return;
+        const idx = Number(btn.dataset.idx);
+        const delta = Number(btn.dataset.delta);
+        cart[idx].qty += delta;
+        if (cart[idx].qty <= 0) cart.splice(idx, 1);
+        renderCart();
+      });
+
+      // Swatch selection on product cards
+      document.querySelectorAll('.swatch-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('.product-card');
+          card.querySelectorAll('.swatch-btn').forEach((s) => {
+            s.classList.remove('ring-2', 'ring-offset-2', 'ring-obsidian');
+            s.classList.add('border', 'border-outline-light');
+          });
+          btn.classList.add('ring-2', 'ring-offset-2', 'ring-obsidian');
+          btn.classList.remove('border', 'border-outline-light');
+          const label = card.querySelector('.selected-color-label');
+          if (label) label.textContent = btn.dataset.color;
+        });
+      });
+
+      // Quick Add buttons
+      document.querySelectorAll('.quick-add-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('.product-card');
+          const selectedColor = btn.dataset.color || (card && card.querySelector('.selected-color-label')?.textContent) || 'أسود فحمي';
+          const name = btn.dataset.addName;
+          const price = Number(btn.dataset.addPrice);
+          const existing = cart.find((i) => i.name === name && i.color === selectedColor);
+          if (existing) existing.qty += 1;
+          else cart.push({ name, color: selectedColor, price, qty: 1 });
+          renderCart();
+          cartBackdrop.hidden = false;
+        });
+      });
+
+      // Size finder
+      const heightInput = document.getElementById('height-input');
+      const weightInput = document.getElementById('weight-input');
+      const heightVal = document.getElementById('height-val');
+      const weightVal = document.getElementById('weight-val');
+      const sizePill = document.getElementById('recommended-size-pill');
+
+      function updateSize() {
+        const h = Number(heightInput.value);
+        const w = Number(weightInput.value);
+        heightVal.textContent = h;
+        weightVal.textContent = w;
+        let size = 'M';
+        if (w < 60 && h < 170) size = 'S';
+        else if (w >= 76 && w < 90) size = 'L';
+        else if (w >= 90 || h >= 186) size = 'XL';
+        sizePill.textContent = 'المقاس المقترح: ' + size;
+      }
+      heightInput.addEventListener('input', updateSize);
+      weightInput.addEventListener('input', updateSize);
+
+      // Payment toggle
+      const payCodBtn = document.getElementById('pay-cod-btn');
+      const payVfBtn = document.getElementById('pay-vf-btn');
+      const vfBox = document.getElementById('vf-receipt-box');
+
+      payVfBtn.addEventListener('click', () => {
+        vfBox.hidden = false;
+        payVfBtn.className = 'py-gutter-sm px-gutter-sm rounded-md border-2 border-obsidian bg-warm-sand text-on-warm-sand font-label text-label-md';
+        payCodBtn.className = 'py-gutter-sm px-gutter-sm rounded-md border border-outline-light bg-pure-white text-on-pure-white font-label text-label-md';
+      });
+      payCodBtn.addEventListener('click', () => {
+        vfBox.hidden = true;
+        payCodBtn.className = 'py-gutter-sm px-gutter-sm rounded-md border-2 border-obsidian bg-warm-sand text-on-warm-sand font-label text-label-md';
+        payVfBtn.className = 'py-gutter-sm px-gutter-sm rounded-md border border-outline-light bg-pure-white text-on-pure-white font-label text-label-md';
+      });
+
+      renderCart();
+    })();
+  </script>
+
+
+</body></html>

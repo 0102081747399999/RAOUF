@@ -1,0 +1,288 @@
+/* ==========================================================================
+   ARKAN | أركان — Luxury Athletic & Sportswear Storefront Stylesheet
+   Full Arabic RTL System · High-Contrast Obsidian / Pure White / Warm Sand
+   ========================================================================== */
+
+:root {
+  --color-obsidian: #0F1115;
+  --color-charcoal-slate: #1A1D24;
+  --color-pure-white: #FFFFFF;
+  --color-warm-sand: #EAE0D5;
+  --color-sand-taupe: #D4C5B4;
+  --color-bronze-gold: #C5A059;
+  --color-crimson-accent: #9E1B32;
+  --color-olive-badge: #3D4A30;
+  --color-surface-soft: #F9EFE4;
+  --color-outline-dark: #2F3035;
+  --color-outline-light: #CEC5BA;
+  --color-muted-dark: #AAABB0;
+  --color-muted-light: #4C463E;
+
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --ease-athletic: cubic-bezier(0.2, 0, 0, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  direction: rtl;
+}
+
+body {
+  background-color: var(--color-obsidian);
+  color: var(--color-pure-white);
+  font-family: "Readex Pro", sans-serif;
+  overflow-x: hidden;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Material Symbols RTL Alignment */
+.material-symbols-outlined,
+.material-symbols-rounded,
+.material-symbols-sharp,
+.material-icons {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  user-select: none;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-obsidian);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2F3035;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-bronze-gold);
+}
+
+/* Product Card & Image Zoom Micro-Interaction */
+.product-card {
+  border-radius: var(--radius-card);
+  transition: border-color 150ms ease-out, transform 200ms var(--ease-athletic);
+}
+
+.product-card:hover {
+  border-color: var(--color-bronze-gold);
+}
+
+.product-img-wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+.product-img-wrap img {
+  transition: transform 320ms var(--ease-athletic), filter 220ms ease-out, opacity 180ms ease-out;
+}
+
+.product-card:hover .product-img-wrap img {
+  transform: scale(1.035);
+}
+
+/* Dynamic Color Variant Filters when showcasing alternate colorways on studio shots */
+.img-variant-white {
+  filter: saturate(0.08) brightness(1.38) contrast(1.08);
+}
+
+.img-variant-black {
+  filter: saturate(0.12) brightness(0.45) contrast(1.22);
+}
+
+.img-variant-olive {
+  filter: hue-rotate(95deg) saturate(0.62) brightness(0.84) contrast(1.08);
+}
+
+.img-variant-crimson {
+  filter: none;
+}
+
+.img-variant-beige {
+  filter: none;
+}
+
+/* Color Swatch Active State */
+.swatch-btn {
+  position: relative;
+  cursor: pointer;
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out;
+}
+
+.swatch-btn:hover {
+  transform: scale(1.12);
+}
+
+.swatch-btn.is-active-light {
+  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #0F1115;
+}
+
+.swatch-btn.is-active-dark {
+  box-shadow: 0 0 0 2px #1A1D24, 0 0 0 4px #C5A059;
+}
+
+/* Dual-color swatch for Side-Striped Shorts */
+.swatch-striped-black-white {
+  background: linear-gradient(135deg, #0F1115 62%, #FFFFFF 62%);
+}
+
+.swatch-striped-black-beige {
+  background: linear-gradient(135deg, #0F1115 62%, #EAE0D5 62%);
+}
+
+.swatch-striped-beige-black {
+  background: linear-gradient(135deg, #EAE0D5 62%, #0F1115 62%);
+}
+
+.swatch-striped-white-black {
+  background: linear-gradient(135deg, #FFFFFF 62%, #0F1115 62%);
+}
+
+/* Size Selector Pills */
+.size-pill-btn {
+  transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
+}
+
+.size-pill-btn.is-selected-light {
+  background-color: var(--color-obsidian);
+  color: var(--color-pure-white);
+  border-color: var(--color-obsidian);
+}
+
+.size-pill-btn.is-selected-dark {
+  background-color: var(--color-bronze-gold);
+  color: var(--color-obsidian);
+  border-color: var(--color-bronze-gold);
+}
+
+/* Slide-Over Cart Drawer (Opens on Left Side in RTL) */
+.drawer-backdrop {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms var(--ease-athletic);
+}
+
+.drawer-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.drawer-panel-left {
+  transform: translateX(-100%);
+  transition: transform 260ms var(--ease-athletic);
+}
+
+.drawer-backdrop.is-open .drawer-panel-left {
+  transform: translateX(0);
+}
+
+/* Modal Backdrop & Dialog */
+.modal-backdrop {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms var(--ease-athletic);
+}
+
+.modal-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-card {
+  transform: translateY(14px) scale(0.985);
+  transition: transform 220ms var(--ease-athletic);
+}
+
+.modal-backdrop.is-open .modal-card {
+  transform: translateY(0) scale(1);
+}
+
+/* Range Input Styling for Height / Weight Size Finder */
+input[type="range"].arkan-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: #2F3035;
+  outline: none;
+}
+
+input[type="range"].arkan-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-bronze-gold);
+  border: 2px solid var(--color-obsidian);
+  cursor: pointer;
+  transition: transform 150ms ease-out;
+}
+
+input[type="range"].arkan-range::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+/* Interactive Zoom Lens Container on Macro Detail Shots */
+.zoom-preview-container {
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.zoom-preview-container img {
+  transition: transform 280ms var(--ease-athletic);
+  transform-origin: center center;
+}
+
+.zoom-preview-container.is-zoomed {
+  cursor: zoom-out;
+}
+
+.zoom-preview-container.is-zoomed img {
+  transform: scale(1.75);
+}
+
+/* Toast Notification */
+.toast-enter {
+  animation: toastSlideIn 220ms var(--ease-athletic) forwards;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Accessibility: Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
