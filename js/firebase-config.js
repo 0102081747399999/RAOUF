@@ -1,6 +1,7 @@
 /**
- * ARKAN | أركان — Firebase SDK Initialization (v13.5.1 Modular)
+ * RAOUF Store — Firebase SDK Initialization (v13.5.1 Modular)
  * Project: raouf-662e3
+ * Includes: App, Analytics, Firestore, Storage, and Authentication
  */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {
@@ -31,6 +32,17 @@ import {
   uploadBytes,
   getDownloadURL
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js";
+import {
+  getAuth,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signOut,
+  updatePassword,
+  sendPasswordResetEmail,
+  reauthenticateWithCredential,
+  EmailAuthProvider
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 // Web app's Firebase configuration
 export const firebaseConfig = {
@@ -43,12 +55,13 @@ export const firebaseConfig = {
   measurementId: "G-FSRZ6YZFF7"
 };
 
-// Initialize Firebase App, Firestore & Storage
+// Initialize Firebase Services
 export const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
+export const auth = getAuth(app);
 
-// Initialize Firebase Analytics safely (guards against environments without cookies/IndexedDB)
+// Initialize Analytics safely
 export let analytics = null;
 isAnalyticsSupported()
   .then((supported) => {
@@ -60,17 +73,12 @@ isAnalyticsSupported()
     analytics = null;
   });
 
-/**
- * Helper to log e-commerce events to Firebase Analytics
- */
 export function trackEvent(eventName, params = {}) {
   try {
     if (analytics) {
       logEvent(analytics, eventName, params);
     }
-  } catch (_) {
-    // Non-blocking analytics
-  }
+  } catch (_) {}
 }
 
 export {
@@ -90,5 +98,13 @@ export {
   writeBatch,
   storageRef,
   uploadBytes,
-  getDownloadURL
+  getDownloadURL,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signOut,
+  updatePassword,
+  sendPasswordResetEmail,
+  reauthenticateWithCredential,
+  EmailAuthProvider
 };

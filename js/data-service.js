@@ -1,6 +1,15 @@
 /**
- * ARKAN | أركان — Complete Firebase Data Service
- * Connects Products, Carts, Orders, Customer Messages, Reviews, Settings & Analytics to Firebase (raouf-662e3)
+ * RAOUF Store — Complete Real-Time Firebase Data Service
+ * Collections:
+ *  - products   (Full CRUD, galleries, color swatches, sizes, stock, oldPrice/price)
+ *  - categories (Full CRUD, custom sections like ملابس رجالي/حريمي/أحذية/أطقم/إكسسوارات)
+ *  - offers     (Full CRUD, % or fixed EGP, start/end dates, auto-applied pricing)
+ *  - settings/store  (Phone, WhatsApp, Vodafone Cash, shipping, announcement)
+ *  - settings/design (Hero banner, titles, tags, section headings, about text)
+ *  - orders     (Create, track, list, status update, delete)
+ *  - messages   (Create, list, mark read, delete)
+ *  - reviews    (List, add, delete)
+ *  - carts      (Live visitor cart sync)
  */
 import {
   db,
@@ -11,7 +20,6 @@ import {
   getDoc,
   getDocs,
   setDoc,
-  addDoc,
   updateDoc,
   deleteDoc,
   onSnapshot,
@@ -24,8 +32,10 @@ import {
 } from "./firebase-config.js";
 import {
   SEED_PRODUCTS,
+  SEED_CATEGORIES,
   SEED_REVIEWS,
   DEFAULT_STORE_SETTINGS,
+  DEFAULT_DESIGN_SETTINGS,
   OWNER_PHONE_DISPLAY,
   OWNER_WHATSAPP_INTL
 } from "./seed-data.js";
@@ -35,7 +45,10 @@ const VISITOR_ID_KEY = "raouf_visitor_id_v1";
 const PENDING_ORDERS_KEY = "raouf_pending_orders_v3";
 const PENDING_MESSAGES_KEY = "raouf_pending_messages_v2";
 const LOCAL_PRODUCTS_CACHE_KEY = "raouf_products_cache_v3";
+const LOCAL_CATEGORIES_CACHE_KEY = "raouf_categories_cache_v3";
+const LOCAL_OFFERS_CACHE_KEY = "raouf_offers_cache_v3";
 const LOCAL_SETTINGS_CACHE_KEY = "raouf_settings_cache_v3";
+const LOCAL_DESIGN_CACHE_KEY = "raouf_design_cache_v3";
 
 let firebaseStatus = "connecting";
 let lastFirebaseError = null;
@@ -66,8 +79,172 @@ export function getVisitorId() {
   return id;
 }
 
+function handleFirestoreError(err) {
+  const code = err?.code || "";
+  if (
+    code === "permission-denied" ||
+    String(err?.message || "").includes("Missing or insufficient permissions")
+  ) {
+    setFirebaseStatus("rules_needed", err);
+  } else {
+    setFirebaseStatus("offline", err);
+  }
+}
+
 /* ============================================================================
-   1. INITIAL DATA SEEDING & LOCAL QUEUE SYNC
+   0. LIVE OFFERS & AUTOMATIC DISCOUNT ENGINE (Shared Across Site & Cart)
+   ============================================================================ */
+
+export function getOfferStatus(offer, nowMs = Date.now()) {
+  if (!offer) return "paused";
+  if (offer.active === false) return "paused";
+  const startMs = offer.startDate ? new Date(offer.startDate).getTime() : 0;
+  const endMs = offer.endDate ? new Date(offer.endDate).getTime() : Infinity;
+  if (Number.isFinite(startMs) && startMs > 0 && nowMs < startMs) return "scheduled";
+  if (Number.isFinite(endMs) && nowMs > endMs) return "expired";
+  return "active";
+}
+
+export function isOfferCurrentlyActive(offer, nowMs = Date.now()) {
+  return getOfferStatus(offer, nowMs) === "active";
+}
+
+export function doesOfferMatchProduct(offer, product) {
+  if (!offer || !product) return false;
+  if (offer.scope === "all") return true;
+  if (offer.scope === "category") {
+    return offer.targetCategoryId === product.category;
+  }
+  if (offer.scope === "products") {
+    return Array.isArray(offer.targetProductIds) && offer.targetProductIds.includes(product.id);
+  }
+  return false;
+}
+
+/**
+ * Computes effective selling price for any product taking BOTH:
+ *  - product's own manual oldPrice/price discount
+ *  - any currently active scheduled offer from Firestore `offers`
+ * Returns the BEST (lowest) valid price for the customer.
+ */
+export function computeEffectivePricing(product, offers = []) {
+  const basePrice = Number(product?.price || 0);
+  const manualOldPrice = product?.oldPrice ? Number(product.oldPrice) : null;
+
+  let bestPrice = basePrice;
+  let appliedOffer = null;
+  let originalPrice = manualOldPrice && manualOldPrice > basePrice ? manualOldPrice : null;
+
+  const nowMs = Date.now();
+  (offers || []).forEach((offer) => {
+    if (!isOfferCurrentlyActive(offer, nowMs)) return;
+    if (!doesOfferMatchProduct(offer, product)) return;
+
+    const val = Number(offer.discountValue || 0);
+    if (val <= 0) return;
+
+    let candidate = basePrice;
+    if (offer.discountType === "percent") {
+      candidate = Math.max(1, Math.round(basePrice * (1 - Math.min(val, 90) / 100)));
+    } else {
+      candidate = Math.max(1, Math.round(basePrice - val));
+    }
+
+    if (candidate < bestPrice) {
+      bestPrice = candidate;
+      appliedOffer = offer;
+      originalPrice = manualOldPrice && manualOldPrice > basePrice ? manualOldPrice : basePrice;
+    }
+  });
+
+  const hasDiscount = originalPrice !== null && originalPrice > bestPrice;
+  const discountPercent = hasDiscount
+    ? Math.round(((originalPrice - bestPrice) / originalPrice) * 100)
+    : 0;
+
+  let discountLabel = null;
+  if (appliedOffer) {
+    discountLabel =
+      appliedOffer.discountType === "percent"
+        ? `-${Number(appliedOffer.discountValue)}%`
+        : `-${Number(appliedOffer.discountValue)} EGP`;
+  } else if (hasDiscount && discountPercent > 0) {
+    discountLabel = `-${discountPercent}%`;
+  }
+
+  return {
+    effectivePrice: bestPrice,
+    originalPrice: hasDiscount ? originalPrice : null,
+    hasDiscount,
+    discountPercent,
+    discountLabel,
+    appliedOffer
+  };
+}
+
+/* ============================================================================
+   1. SMART IMAGE UPLOADER (Firebase Storage -> Smooth Compressed Firestore Fallback)
+   ============================================================================ */
+
+export function compressImageToDataUrl(file, maxDimension = 900, quality = 0.78) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("تعذر قراءة ملف الصورة"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("ملف الصورة غير صالح"));
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDimension || height > maxDimension) {
+          const ratio = Math.min(maxDimension / width, maxDimension / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/**
+ * Uploads any image from phone/PC:
+ * 1) Compresses cleanly for super-fast mobile loading
+ * 2) Tries Firebase Storage first
+ * 3) If Storage isn't enabled/configured, returns crisp compressed DataURL safe for Firestore
+ */
+export async function uploadImageSmart(file, folder = "products") {
+  if (!file) throw new Error("لم يتم اختيار ملف صورة");
+  if (!file.type.startsWith("image/")) throw new Error("يرجى اختيار ملف صورة فقط (JPG / PNG / WebP)");
+
+  const dataUrl = await compressImageToDataUrl(file, 900, 0.76);
+
+  try {
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const uniqueName = `${Date.now()}_${safeName}`;
+    const ref = storageRef(storage, `${folder}/${uniqueName}`);
+    // Convert dataUrl to blob so uploaded file is already optimized
+    const blob = await (await fetch(dataUrl)).blob();
+    const res = await uploadBytes(ref, blob, { contentType: "image/jpeg" });
+    const url = await getDownloadURL(res.ref);
+    return { url, source: "storage" };
+  } catch (_) {
+    // Firestore-safe compact image (keep <= 450KB to avoid 1MB doc limit even with gallery)
+    if (dataUrl.length > 520000) {
+      const smaller = await compressImageToDataUrl(file, 640, 0.65);
+      return { url: smaller, source: "firestore_inline" };
+    }
+    return { url: dataUrl, source: "firestore_inline" };
+  }
+}
+
+/* ============================================================================
+   2. INITIAL SEEDING & QUEUE SYNC
    ============================================================================ */
 
 let seedAttempted = false;
@@ -78,6 +255,7 @@ export async function seedDatabaseToFirebase(forceOverwrite = false) {
     const snap = await getDocs(productsCol);
     if (!snap.empty) {
       setFirebaseStatus("connected");
+      await ensureDefaultCategoriesSeeded();
       await flushPendingQueuesToFirebase();
       return { seeded: false, count: snap.size };
     }
@@ -85,27 +263,16 @@ export async function seedDatabaseToFirebase(forceOverwrite = false) {
 
   const batch = writeBatch(db);
   SEED_PRODUCTS.forEach((product) => {
-    batch.set(doc(db, "products", product.id), {
-      ...product,
-      updatedAt: serverTimestamp()
-    });
+    batch.set(doc(db, "products", product.id), { ...product, updatedAt: serverTimestamp() });
   });
-
+  SEED_CATEGORIES.forEach((cat) => {
+    batch.set(doc(db, "categories", cat.id), { ...cat, updatedAt: serverTimestamp() });
+  });
   SEED_REVIEWS.forEach((rev) => {
-    batch.set(doc(db, "reviews", rev.id), {
-      ...rev,
-      createdAt: serverTimestamp()
-    });
+    batch.set(doc(db, "reviews", rev.id), { ...rev, createdAt: serverTimestamp() });
   });
-
-  batch.set(
-    doc(db, "settings", "store"),
-    {
-      ...DEFAULT_STORE_SETTINGS,
-      updatedAt: serverTimestamp()
-    },
-    { merge: true }
-  );
+  batch.set(doc(db, "settings", "store"), { ...DEFAULT_STORE_SETTINGS, updatedAt: serverTimestamp() }, { merge: true });
+  batch.set(doc(db, "settings", "design"), { ...DEFAULT_DESIGN_SETTINGS, updatedAt: serverTimestamp() }, { merge: true });
 
   await batch.commit();
   setFirebaseStatus("connected");
@@ -113,8 +280,20 @@ export async function seedDatabaseToFirebase(forceOverwrite = false) {
   return { seeded: true, count: SEED_PRODUCTS.length };
 }
 
+async function ensureDefaultCategoriesSeeded() {
+  try {
+    const snap = await getDocs(collection(db, "categories"));
+    if (snap.empty) {
+      const batch = writeBatch(db);
+      SEED_CATEGORIES.forEach((cat) => {
+        batch.set(doc(db, "categories", cat.id), { ...cat, updatedAt: serverTimestamp() });
+      });
+      await batch.commit();
+    }
+  } catch (_) {}
+}
+
 async function flushPendingQueuesToFirebase() {
-  // Flush queued orders
   try {
     const rawOrders = localStorage.getItem(PENDING_ORDERS_KEY);
     if (rawOrders) {
@@ -137,7 +316,6 @@ async function flushPendingQueuesToFirebase() {
     }
   } catch (_) {}
 
-  // Flush queued customer messages
   try {
     const rawMsgs = localStorage.getItem(PENDING_MESSAGES_KEY);
     if (rawMsgs) {
@@ -146,10 +324,7 @@ async function flushPendingQueuesToFirebase() {
         const remainingMsgs = [];
         for (const msg of pendingMsgs) {
           try {
-            await setDoc(doc(db, "messages", msg.id), {
-              ...msg,
-              createdAt: serverTimestamp()
-            });
+            await setDoc(doc(db, "messages", msg.id), { ...msg, createdAt: serverTimestamp() });
           } catch (_) {
             remainingMsgs.push(msg);
           }
@@ -161,7 +336,7 @@ async function flushPendingQueuesToFirebase() {
 }
 
 /* ============================================================================
-   2. PRODUCTS REAL-TIME SYNC & CRUD
+   3. PRODUCTS REAL-TIME SYNC & FULL CRUD
    ============================================================================ */
 
 export function getCachedOrSeedProducts() {
@@ -198,12 +373,8 @@ export function subscribeToProducts(onProductsChange) {
       snapshot.forEach((docSnap) => items.push({ id: docSnap.id, ...docSnap.data() }));
       items.sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
 
-      if (items.length > 0) {
-        localStorage.setItem(LOCAL_PRODUCTS_CACHE_KEY, JSON.stringify(items));
-        onProductsChange(items, { source: "firebase" });
-      } else {
-        onProductsChange(getCachedOrSeedProducts(), { source: "seed" });
-      }
+      localStorage.setItem(LOCAL_PRODUCTS_CACHE_KEY, JSON.stringify(items));
+      onProductsChange(items, { source: "firebase" });
       flushPendingQueuesToFirebase();
     },
     (error) => {
@@ -221,8 +392,12 @@ export async function saveProductToFirebase(productData) {
     ...productData,
     id,
     price: Number(productData.price) || 0,
-    oldPrice: productData.oldPrice ? Number(productData.oldPrice) : null,
-    stock: Number(productData.stock ?? 25),
+    oldPrice:
+      productData.oldPrice !== undefined && productData.oldPrice !== null && productData.oldPrice !== ""
+        ? Number(productData.oldPrice)
+        : null,
+    stock: Number(productData.stock ?? 0),
+    active: productData.active !== false,
     updatedAt: serverTimestamp()
   };
 
@@ -237,7 +412,132 @@ export async function deleteProductFromFirebase(productId) {
 }
 
 /* ============================================================================
-   3. STORE SETTINGS REAL-TIME SYNC (Always keeps 01023403147 up-to-date)
+   4. CATEGORIES REAL-TIME SYNC & FULL CRUD
+   ============================================================================ */
+
+export function getCachedOrSeedCategories() {
+  try {
+    const cached = localStorage.getItem(LOCAL_CATEGORIES_CACHE_KEY);
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch (_) {}
+  return [...SEED_CATEGORIES];
+}
+
+export function subscribeToCategories(onCategoriesChange) {
+  onCategoriesChange(getCachedOrSeedCategories());
+
+  return onSnapshot(
+    query(collection(db, "categories")),
+    (snapshot) => {
+      setFirebaseStatus("connected");
+      if (snapshot.empty) {
+        onCategoriesChange([...SEED_CATEGORIES]);
+        return;
+      }
+      const list = [];
+      snapshot.forEach((docSnap) => list.push({ id: docSnap.id, ...docSnap.data() }));
+      list.sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
+      localStorage.setItem(LOCAL_CATEGORIES_CACHE_KEY, JSON.stringify(list));
+      onCategoriesChange(list);
+    },
+    (err) => {
+      handleFirestoreError(err);
+      onCategoriesChange(getCachedOrSeedCategories());
+    }
+  );
+}
+
+export async function saveCategoryToFirebase(categoryData) {
+  const rawSlug = (categoryData.slug || categoryData.id || categoryData.name || "cat")
+    .toString()
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z0-9\u0600-\u06FF_-]/g, "");
+  const id = categoryData.id || (rawSlug ? `${rawSlug}` : `cat-${Date.now().toString(36)}`);
+  const payload = {
+    ...categoryData,
+    id,
+    slug: id,
+    active: categoryData.active !== false,
+    showOnHome: categoryData.showOnHome !== false,
+    sortOrder: Number(categoryData.sortOrder ?? 10),
+    updatedAt: serverTimestamp()
+  };
+
+  await setDoc(doc(db, "categories", id), payload, { merge: true });
+  setFirebaseStatus("connected");
+  return payload;
+}
+
+export async function deleteCategoryFromFirebase(categoryId) {
+  await deleteDoc(doc(db, "categories", categoryId));
+  setFirebaseStatus("connected");
+}
+
+/* ============================================================================
+   5. OFFERS & DISCOUNTS REAL-TIME SYNC & FULL CRUD
+   ============================================================================ */
+
+export function getCachedOffers() {
+  try {
+    const raw = localStorage.getItem(LOCAL_OFFERS_CACHE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch (_) {}
+  return [];
+}
+
+export function subscribeToOffers(onOffersChange) {
+  onOffersChange(getCachedOffers());
+
+  return onSnapshot(
+    query(collection(db, "offers")),
+    (snapshot) => {
+      setFirebaseStatus("connected");
+      const list = [];
+      snapshot.forEach((docSnap) => list.push({ id: docSnap.id, ...docSnap.data() }));
+      list.sort((a, b) => (b.createdAtIso || "").localeCompare(a.createdAtIso || ""));
+      localStorage.setItem(LOCAL_OFFERS_CACHE_KEY, JSON.stringify(list));
+      onOffersChange(list);
+    },
+    (err) => {
+      handleFirestoreError(err);
+      onOffersChange(getCachedOffers());
+    }
+  );
+}
+
+export async function saveOfferToFirebase(offerData) {
+  const id =
+    offerData.id ||
+    "offer-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 5);
+  const payload = {
+    ...offerData,
+    id,
+    discountValue: Number(offerData.discountValue || 0),
+    active: offerData.active !== false,
+    createdAtIso: offerData.createdAtIso || new Date().toISOString(),
+    updatedAt: serverTimestamp()
+  };
+
+  await setDoc(doc(db, "offers", id), payload, { merge: true });
+  setFirebaseStatus("connected");
+  return payload;
+}
+
+export async function deleteOfferFromFirebase(offerId) {
+  await deleteDoc(doc(db, "offers", offerId));
+  setFirebaseStatus("connected");
+}
+
+/* ============================================================================
+   6. STORE SETTINGS & DESIGN CONTENT REAL-TIME SYNC
    ============================================================================ */
 
 export function getCachedSettings() {
@@ -256,13 +556,8 @@ export function subscribeToSettings(onSettingsChange) {
     (snap) => {
       if (snap.exists()) {
         const data = snap.data();
-        // Ensure legacy default placeholder phone is upgraded to owner's 01023403147
-        if (data.vodafoneCashNumber === "0109-442-8810") {
-          data.vodafoneCashNumber = OWNER_PHONE_DISPLAY;
-        }
-        if (data.whatsappNumber === "201094428810") {
-          data.whatsappNumber = OWNER_WHATSAPP_INTL;
-        }
+        if (data.vodafoneCashNumber === "0109-442-8810") data.vodafoneCashNumber = OWNER_PHONE_DISPLAY;
+        if (data.whatsappNumber === "201094428810") data.whatsappNumber = OWNER_WHATSAPP_INTL;
         const merged = { ...DEFAULT_STORE_SETTINGS, ...data };
         localStorage.setItem(LOCAL_SETTINGS_CACHE_KEY, JSON.stringify(merged));
         onSettingsChange(merged);
@@ -296,8 +591,49 @@ export async function updateStoreSettingsInFirebase(newSettings) {
   return payload;
 }
 
+export function getCachedDesignSettings() {
+  try {
+    const raw = localStorage.getItem(LOCAL_DESIGN_CACHE_KEY);
+    if (raw) return { ...DEFAULT_DESIGN_SETTINGS, ...JSON.parse(raw) };
+  } catch (_) {}
+  return { ...DEFAULT_DESIGN_SETTINGS };
+}
+
+export function subscribeToDesignSettings(onDesignChange) {
+  onDesignChange(getCachedDesignSettings());
+
+  return onSnapshot(
+    doc(db, "settings", "design"),
+    (snap) => {
+      if (snap.exists()) {
+        const merged = { ...DEFAULT_DESIGN_SETTINGS, ...snap.data() };
+        localStorage.setItem(LOCAL_DESIGN_CACHE_KEY, JSON.stringify(merged));
+        onDesignChange(merged);
+      } else {
+        onDesignChange(getCachedDesignSettings());
+      }
+    },
+    (err) => {
+      handleFirestoreError(err);
+      onDesignChange(getCachedDesignSettings());
+    }
+  );
+}
+
+export async function updateDesignSettingsInFirebase(designData) {
+  const payload = {
+    ...DEFAULT_DESIGN_SETTINGS,
+    ...designData,
+    updatedAt: serverTimestamp()
+  };
+  await setDoc(doc(db, "settings", "design"), payload, { merge: true });
+  localStorage.setItem(LOCAL_DESIGN_CACHE_KEY, JSON.stringify(payload));
+  setFirebaseStatus("connected");
+  return payload;
+}
+
 /* ============================================================================
-   4. SHOPPING CART (LOCAL + FIRESTORE `carts/{visitorId}` SYNC)
+   7. SHOPPING CART (LOCAL + FIRESTORE SYNC)
    ============================================================================ */
 
 const cartSubscribers = new Set();
@@ -334,14 +670,7 @@ async function syncCartToFirestore(cart) {
     const itemCount = cart.reduce((sum, item) => sum + item.qty, 0);
     await setDoc(
       doc(db, "carts", visitorId),
-      {
-        visitorId,
-        items: cart,
-        itemCount,
-        subtotal,
-        currency: "EGP",
-        updatedAt: serverTimestamp()
-      },
+      { visitorId, items: cart, itemCount, subtotal, currency: "EGP", updatedAt: serverTimestamp() },
       { merge: true }
     );
   } catch (_) {}
@@ -386,19 +715,9 @@ export function addItemToCart({
   const key = `${productId}__${color}__${size}`;
   const existing = cart.find((item) => item.key === key);
 
-  if (existing) {
-    existing.qty += Number(qty);
-  } else {
-    cart.push({
-      key,
-      productId,
-      name,
-      price: Number(price),
-      color,
-      size,
-      image,
-      qty: Number(qty)
-    });
+  if (existing) existing.qty += Number(qty);
+  else {
+    cart.push({ key, productId, name, price: Number(price), color, size, image, qty: Number(qty) });
   }
 
   saveCart(cart);
@@ -432,38 +751,9 @@ export function clearCart() {
 }
 
 /* ============================================================================
-   5. ORDERS, WHATSAPP INVOICE BUILDER & RECEIPT UPLOAD
+   8. ORDERS & WHATSAPP INVOICE BUILDERS
    ============================================================================ */
 
-export function compressImageToDataUrl(file, maxDimension = 720, quality = 0.72) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error("تعذر قراءة ملف الصورة"));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error("ملف الصورة غير صالح"));
-      img.onload = () => {
-        let { width, height } = img;
-        if (width > maxDimension || height > maxDimension) {
-          const ratio = Math.min(maxDimension / width, maxDimension / height);
-          width = Math.round(width * ratio);
-          height = Math.round(height * ratio);
-        }
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-        canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL("image/jpeg", quality));
-      };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-/**
- * Formats an Egyptian phone number (e.g. 01023403147) to international WhatsApp format (201023403147)
- */
 export function toEgyptWhatsAppNumber(phoneStr) {
   const digits = String(phoneStr || "").replace(/\D/g, "");
   if (!digits) return OWNER_WHATSAPP_INTL;
@@ -472,9 +762,6 @@ export function toEgyptWhatsAppNumber(phoneStr) {
   return "20" + digits;
 }
 
-/**
- * Builds a complete WhatsApp message URL sent to Owner's WhatsApp (01023403147) with full EGP invoice
- */
 export function buildOrderToOwnerWhatsAppUrl(order, ownerWa = OWNER_WHATSAPP_INTL) {
   const itemsLines = (order.items || [])
     .map(
@@ -509,13 +796,9 @@ export function buildOrderToOwnerWhatsAppUrl(order, ownerWa = OWNER_WHATSAPP_INT
     .filter(Boolean)
     .join("\n");
 
-  const target = toEgyptWhatsAppNumber(ownerWa);
-  return `https://wa.me/${target}?text=${encodeURIComponent(text)}`;
+  return `https://wa.me/${toEgyptWhatsAppNumber(ownerWa)}?text=${encodeURIComponent(text)}`;
 }
 
-/**
- * Builds a WhatsApp link for the Store Owner in Dashboard to message the Customer directly
- */
 export function buildOwnerToCustomerWhatsAppUrl(order) {
   const custWa = toEgyptWhatsAppNumber(order.customerPhone);
   const statusMap = {
@@ -546,9 +829,8 @@ export async function submitOrderToFirebase(orderInput, receiptFile = null) {
 
   if (receiptFile) {
     try {
-      receiptPreviewDataUrl = await compressImageToDataUrl(receiptFile);
+      receiptPreviewDataUrl = await compressImageToDataUrl(receiptFile, 720, 0.72);
     } catch (_) {}
-
     try {
       const safeName = receiptFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
       const fileRef = storageRef(storage, `receipts/${orderNumber}_${safeName}`);
@@ -559,7 +841,6 @@ export async function submitOrderToFirebase(orderInput, receiptFile = null) {
     }
   }
 
-  const nowIso = new Date().toISOString();
   const orderRecord = {
     orderNumber,
     visitorId: getVisitorId(),
@@ -579,15 +860,12 @@ export async function submitOrderToFirebase(orderInput, receiptFile = null) {
     total: Number(orderInput.total),
     currency: "EGP",
     status: "pending",
-    createdAtIso: nowIso
+    createdAtIso: new Date().toISOString()
   };
 
   let savedToFirebase = false;
   try {
-    await setDoc(doc(db, "orders", orderNumber), {
-      ...orderRecord,
-      createdAt: serverTimestamp()
-    });
+    await setDoc(doc(db, "orders", orderNumber), { ...orderRecord, createdAt: serverTimestamp() });
     savedToFirebase = true;
     setFirebaseStatus("connected");
   } catch (err) {
@@ -642,12 +920,12 @@ export function subscribeToOrders(onOrdersChange) {
       const remoteOrders = [];
       snapshot.forEach((docSnap) => remoteOrders.push({ id: docSnap.id, ...docSnap.data() }));
       const localPending = JSON.parse(localStorage.getItem(PENDING_ORDERS_KEY) || "[]");
-      const combinedMap = new Map();
-      remoteOrders.forEach((o) => combinedMap.set(o.orderNumber, o));
+      const map = new Map();
+      remoteOrders.forEach((o) => map.set(o.orderNumber, o));
       localPending.forEach((o) => {
-        if (!combinedMap.has(o.orderNumber)) combinedMap.set(o.orderNumber, o);
+        if (!map.has(o.orderNumber)) map.set(o.orderNumber, o);
       });
-      const merged = Array.from(combinedMap.values());
+      const merged = Array.from(map.values());
       merged.sort((a, b) => (b.createdAtIso || "").localeCompare(a.createdAtIso || ""));
       onOrdersChange(merged, { source: "firebase" });
     },
@@ -661,13 +939,9 @@ export function subscribeToOrders(onOrdersChange) {
 
 export async function updateOrderStatusInFirebase(orderNumber, newStatus) {
   try {
-    await updateDoc(doc(db, "orders", orderNumber), {
-      status: newStatus,
-      updatedAt: serverTimestamp()
-    });
+    await updateDoc(doc(db, "orders", orderNumber), { status: newStatus, updatedAt: serverTimestamp() });
     setFirebaseStatus("connected");
   } catch (err) {
-    // Update local queue too if pending
     const localQueue = JSON.parse(localStorage.getItem(PENDING_ORDERS_KEY) || "[]");
     const target = localQueue.find((o) => o.orderNumber === orderNumber);
     if (target) {
@@ -678,8 +952,12 @@ export async function updateOrderStatusInFirebase(orderNumber, newStatus) {
   }
 }
 
+export async function deleteOrderFromFirebase(orderNumber) {
+  await deleteDoc(doc(db, "orders", orderNumber));
+}
+
 /* ============================================================================
-   6. CUSTOMER CONTACT MESSAGES & REVIEWS (Connected to Firebase & Dashboard)
+   9. MESSAGES & REVIEWS CRUD
    ============================================================================ */
 
 export async function submitCustomerMessageToFirebase({ name, phone, subject, message }) {
@@ -695,10 +973,7 @@ export async function submitCustomerMessageToFirebase({ name, phone, subject, me
   };
 
   try {
-    await setDoc(doc(db, "messages", id), {
-      ...record,
-      createdAt: serverTimestamp()
-    });
+    await setDoc(doc(db, "messages", id), { ...record, createdAt: serverTimestamp() });
     setFirebaseStatus("connected");
   } catch (err) {
     handleFirestoreError(err);
@@ -706,7 +981,6 @@ export async function submitCustomerMessageToFirebase({ name, phone, subject, me
     localMsgs.unshift(record);
     localStorage.setItem(PENDING_MESSAGES_KEY, JSON.stringify(localMsgs));
   }
-
   return record;
 }
 
@@ -727,10 +1001,13 @@ export function subscribeToMessages(onMessagesChange) {
       onMessagesChange(list);
     },
     () => {
-      const localMsgs = JSON.parse(localStorage.getItem(PENDING_MESSAGES_KEY) || "[]");
-      onMessagesChange(localMsgs);
+      onMessagesChange(JSON.parse(localStorage.getItem(PENDING_MESSAGES_KEY) || "[]"));
     }
   );
+}
+
+export async function deleteMessageFromFirebase(msgId) {
+  await deleteDoc(doc(db, "messages", msgId));
 }
 
 export function subscribeToReviews(onReviewsChange) {
@@ -750,14 +1027,20 @@ export function subscribeToReviews(onReviewsChange) {
   );
 }
 
-function handleFirestoreError(err) {
-  const code = err?.code || "";
-  if (
-    code === "permission-denied" ||
-    String(err?.message || "").includes("Missing or insufficient permissions")
-  ) {
-    setFirebaseStatus("rules_needed", err);
-  } else {
-    setFirebaseStatus("offline", err);
-  }
+export async function saveReviewToFirebase(reviewData) {
+  const id = reviewData.id || "rev-" + Date.now().toString(36);
+  const payload = {
+    id,
+    name: reviewData.name.trim(),
+    rating: Number(reviewData.rating || 5),
+    comment: reviewData.comment.trim(),
+    itemBought: (reviewData.itemBought || "").trim(),
+    createdAt: serverTimestamp()
+  };
+  await setDoc(doc(db, "reviews", id), payload, { merge: true });
+  return payload;
+}
+
+export async function deleteReviewFromFirebase(revId) {
+  await deleteDoc(doc(db, "reviews", revId));
 }

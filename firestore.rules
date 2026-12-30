@@ -1,23 +1,59 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Replace 'admin@raoufstore.com' with your exact Firebase Auth Admin email
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'admin@raoufstore.com';
+    }
+
+    // Storefront public catalog: everyone can read, ONLY authenticated admin can edit
     match /products/{productId} {
-      allow read, write: if true;
+      allow read: if true;
+      allow write: if isAdmin();
     }
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /offers/{offerId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Orders: visitors can submit a new order and track their exact order by ID;
+    // ONLY admin can list all orders, update order status, or delete orders.
     match /orders/{orderId} {
-      allow read, write: if true;
+      allow create: if true;
+      allow get: if true;
+      allow list, update, delete: if isAdmin();
     }
+
+    // Contact messages: visitors can submit; ONLY admin can read/manage.
+    match /messages/{messageId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Visitor shopping carts (keyed by random visitor ID)
     match /carts/{cartId} {
       allow read, write: if true;
     }
-    match /messages/{msgId} {
-      allow read, write: if true;
-    }
-    match /reviews/{revId} {
-      allow read, write: if true;
-    }
-    match /settings/{docId} {
-      allow read, write: if true;
+
+    // Internal admin security metadata (only readable/writable by authenticated admin)
+    match /admin_security/{docId} {
+      allow read, write: if isAdmin();
     }
   }
 }

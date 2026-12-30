@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>لوحة التحكم (Dashboard) — RAOUF Store</title>
+  <title>لوحة التحكم الإدارية — RAOUF Store</title>
+  <meta name="robots" content="noindex,nofollow">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,238 +15,800 @@
   <script src="js/tailwind-config.js"></script>
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body class="bg-obsidian text-pure-white antialiased min-h-screen pb-12">
+<body class="bg-obsidian text-pure-white antialiased min-h-screen">
 
-  <!-- Precision 3-Column Header with RAOUF STORE Signature Logo -->
-  <header class="sticky top-0 z-40 bg-obsidian/95 backdrop-blur border-b border-outline-dark">
-    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 h-16 sm:h-20 header-three-grid">
-      <!-- Right Zone: Back to Store -->
-      <div class="zone-right">
-        <a href="index.html" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-charcoal-slate border border-outline-dark hover:border-bronze-gold text-xs font-extrabold text-pure-white">
-          <span class="material-symbols-outlined text-base text-bronze-gold">storefront</span>
-          <span>المتجر</span>
-        </a>
-      </div>
+  <!-- AUTH GUARD OVERLAY (Hides entire dashboard until verified!) -->
+  <div id="auth-guard-screen" class="fixed inset-0 z-[100] bg-obsidian flex flex-col items-center justify-center gap-3 p-4 text-center">
+    <span class="material-symbols-outlined text-4xl text-bronze-gold animate-spin">progress_activity</span>
+    <p class="font-extrabold text-sm text-warm-sand">جاري التحقق من صلاحية الدخول للإدارة...</p>
+  </div>
 
-      <!-- Center Zone: RAOUF STORE Signature Logo -->
-      <div class="zone-center">
-        <a href="dashboard.html" class="raouf-brand-link" aria-label="RAOUF Store Dashboard">
+  <!-- MAIN ADMIN SHELL (Hidden until authenticated) -->
+  <div id="admin-app-shell" hidden class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="hidden lg:flex lg:w-64 lg:shrink-0 bg-charcoal-slate border-l border-outline-dark flex-col justify-between p-4 sticky top-0 h-screen overflow-y-auto">
+      <div class="flex flex-col gap-5">
+        <a href="dashboard.html" class="raouf-brand-link justify-center py-2">
           <span class="raouf-emblem" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+            <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
               <path d="M8 6H19.5C23.4 6 26 8.3 26 11.8C26 14.6 24.2 16.7 21.2 17.4L26.5 26H21.1L16.4 17.8H12.6V26H8V6ZM12.6 14H18.7C20.4 14 21.4 13.1 21.4 11.8C21.4 10.5 20.4 9.7 18.7 9.7H12.6V14Z" fill="#D4AF61"/>
               <path d="M4.8 26L9.2 18.5H6L3 26H4.8Z" fill="#B01E38"/>
             </svg>
           </span>
           <span class="raouf-wordmark-wrap">
-            <span class="raouf-wordmark-main">RAOUF</span>
+            <span class="raouf-wordmark-main text-lg">RAOUF</span>
             <span class="raouf-wordmark-sub">
               <span class="raouf-wordmark-bar"></span>
-              <span class="raouf-wordmark-store">DASHBOARD</span>
+              <span class="raouf-wordmark-store">ADMIN</span>
             </span>
           </span>
         </a>
+
+        <nav class="flex flex-col gap-1.5" aria-label="أقسام لوحة التحكم">
+          <button type="button" data-admin-tab="overview" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-extrabold">
+            <span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-lg">dashboard</span>نظرة عامة</span>
+          </button>
+          <button type="button" data-admin-tab="products" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-extrabold">
+            <span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-lg">checkroom</span>إدارة المنتجات</span>
+            <span id="side-products-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-obsidian text-bronze-gold">0</span>
+          </button>
+          <button type="button" data-admin-tab="offers" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-extrabold">
+            <span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-lg">local_offer</span>العروض والخصومات</span>
+            <span id="side-offers-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-obsidian text-crimson-accent">0</span>
+          </button>
+          <button type="button" data-admin-tab="categories" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-extrabold">
+            <span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-lg">category</span>إدارة الأقسام</span>
+            <span id="side-cats-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-obsidian text-warm-sand">0</span>
+          </button>
+          <button type="button" data-admin-tab="design" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-extrabold">
+            <span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-lg">palette</span>الصور والتصميم</span>
+          </button>
+          <button type="button" data-admin-tab="orders" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-extrabold">
+            <span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-lg">receipt_long</span>الطلبات</span>
+            <span id="side-orders-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-obsidian text-bronze-gold">0</span>
+          </button>
+          <button type="button" data-admin-tab="messages" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-extrabold">
+            <span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-lg">forum</span>الرسائل والتقييمات</span>
+            <span id="side-msgs-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-obsidian text-[#25D366]">0</span>
+          </button>
+          <button type="button" data-admin-tab="settings" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-extrabold">
+            <span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-lg">shield_person</span>الإعدادات والأمان</span>
+          </button>
+        </nav>
       </div>
 
-      <!-- Left Zone: Sync -->
-      <div class="zone-left">
-        <button id="seed-firebase-btn" type="button" class="inline-flex items-center gap-1 px-3 py-2 rounded-full gold-gradient-btn text-xs font-black">
-          <span class="material-symbols-outlined text-base">sync</span>
-          <span class="hidden sm:inline">مزامنة Firebase</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col gap-6">
-
-    <div class="rounded-2xl bg-charcoal-slate border border-outline-dark p-4 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div id="admin-fb-status-badge"></div>
-      </div>
-      <div class="flex items-center gap-2 text-xs font-extrabold">
-        <span class="text-muted-on-dark">واتساب استلام الطلبات:</span>
-        <a href="https://wa.me/201023403147" target="_blank" rel="noopener" dir="ltr" class="px-3 py-1 rounded-full bg-[#25D366]/15 border border-[#25D366]/40 text-[#25D366] font-black">
-          01023403147
+      <div class="border-t border-outline-dark pt-4 flex flex-col gap-2">
+        <div class="px-2 text-[11px] text-muted-on-dark truncate">
+          <span class="block font-bold">المدير الحالي:</span>
+          <strong id="sidebar-admin-email" dir="ltr" class="text-bronze-gold font-mono"></strong>
+        </div>
+        <a href="index.html" target="_blank" class="w-full py-2.5 px-3 rounded-xl bg-obsidian border border-outline-dark hover:border-bronze-gold text-xs font-extrabold flex items-center justify-center gap-1.5">
+          <span class="material-symbols-outlined text-base text-bronze-gold">open_in_new</span>
+          <span>معاينة المتجر مباشرة</span>
         </a>
+        <button type="button" data-admin-logout class="w-full py-2.5 px-3 rounded-xl bg-crimson-accent/15 border border-crimson-accent/50 text-crimson-accent hover:bg-crimson-accent hover:text-pure-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors">
+          <span class="material-symbols-outlined text-base">logout</span>
+          <span>تسجيل الخروج</span>
+        </button>
       </div>
-    </div>
+    </aside>
 
-    <div id="admin-rules-alert" hidden class="rounded-2xl bg-charcoal-slate border-2 border-bronze-gold p-4 sm:p-5 flex flex-col gap-3">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="text-right">
-          <h2 class="font-extrabold text-base text-pure-white">تفعيل حفظ الطلبات السحابية في Firebase</h2>
-          <p class="font-semibold text-xs text-muted-on-dark mt-0.5">انسخ القواعد التالية والصقها في تبويب <strong class="text-bronze-gold">Firestore Rules</strong> داخل حسابك في Firebase:</p>
+    <!-- CONTENT AREA -->
+    <div class="flex-1 min-w-0 flex flex-col pb-20 lg:pb-10">
+
+      <!-- TOP BAR -->
+      <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur border-b border-outline-dark px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <h1 id="admin-page-heading" class="font-black text-base sm:text-xl text-pure-white truncate">نظرة عامة</h1>
+          <div id="admin-fb-status-badge" class="hidden sm:inline-flex"></div>
         </div>
+
         <div class="flex items-center gap-2 shrink-0">
-          <button id="copy-rules-btn" type="button" class="px-4 py-2 rounded-xl gold-gradient-btn text-xs font-black">نسخ القواعد</button>
-          <a href="https://console.firebase.google.com/project/raouf-662e3/firestore/rules" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-obsidian border border-outline-dark text-xs font-extrabold">فتح Firebase</a>
+          <button id="seed-firebase-btn" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-charcoal-slate border border-outline-dark hover:border-bronze-gold text-[11px] font-extrabold text-warm-sand" title="مزامنة البيانات الأساسية مع Firebase">
+            <span class="material-symbols-outlined text-base text-bronze-gold">cloud_sync</span>
+            <span class="hidden sm:inline">مزامنة</span>
+          </button>
+          <a href="index.html" target="_blank" class="lg:hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-charcoal-slate border border-outline-dark text-[11px] font-extrabold">
+            <span class="material-symbols-outlined text-base text-bronze-gold">storefront</span>
+          </a>
+          <button type="button" data-admin-logout class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-full bg-crimson-accent/15 border border-crimson-accent/50 text-crimson-accent" aria-label="تسجيل الخروج">
+            <span class="material-symbols-outlined text-lg">logout</span>
+          </button>
         </div>
+      </header>
+
+      <!-- MOBILE HORIZONTAL TAB BAR -->
+      <div class="lg:hidden bg-charcoal-slate border-b border-outline-dark px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <button type="button" data-admin-tab="overview" class="mobile-tab-btn shrink-0 px-3.5 py-2 rounded-full text-xs font-extrabold">نظرة عامة</button>
+        <button type="button" data-admin-tab="products" class="mobile-tab-btn shrink-0 px-3.5 py-2 rounded-full text-xs font-extrabold">المنتجات</button>
+        <button type="button" data-admin-tab="offers" class="mobile-tab-btn shrink-0 px-3.5 py-2 rounded-full text-xs font-extrabold">العروض</button>
+        <button type="button" data-admin-tab="categories" class="mobile-tab-btn shrink-0 px-3.5 py-2 rounded-full text-xs font-extrabold">الأقسام</button>
+        <button type="button" data-admin-tab="design" class="mobile-tab-btn shrink-0 px-3.5 py-2 rounded-full text-xs font-extrabold">التصميم</button>
+        <button type="button" data-admin-tab="orders" class="mobile-tab-btn shrink-0 px-3.5 py-2 rounded-full text-xs font-extrabold">الطلبات</button>
+        <button type="button" data-admin-tab="messages" class="mobile-tab-btn shrink-0 px-3.5 py-2 rounded-full text-xs font-extrabold">الرسائل</button>
+        <button type="button" data-admin-tab="settings" class="mobile-tab-btn shrink-0 px-3.5 py-2 rounded-full text-xs font-extrabold">الأمان</button>
       </div>
-      <pre id="firestore-rules-code" dir="ltr" class="rounded-xl bg-obsidian border border-outline-dark p-3 font-mono text-[11px] text-warm-sand overflow-x-auto text-left"></pre>
-    </div>
 
-    <!-- KPI Grid -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <div class="rounded-2xl bg-charcoal-slate border border-outline-dark p-4 text-center">
-        <span class="font-bold text-xs text-muted-on-dark block">طلبات العملاء</span>
-        <p id="stat-orders-count" class="font-black text-2xl text-pure-white mt-1">0</p>
-      </div>
-      <div class="rounded-2xl bg-charcoal-slate border border-outline-dark p-4 text-center">
-        <span class="font-bold text-xs text-muted-on-dark block">طلبات جديدة</span>
-        <p id="stat-pending-count" class="font-black text-2xl text-bronze-gold mt-1">0</p>
-      </div>
-      <div class="rounded-2xl bg-charcoal-slate border border-outline-dark p-4 text-center">
-        <span class="font-bold text-xs text-muted-on-dark block">رسائل التواصل</span>
-        <p id="stat-messages-count" class="font-black text-2xl text-[#25D366] mt-1">0</p>
-      </div>
-      <div class="rounded-2xl bg-charcoal-slate border border-outline-dark p-4 text-center">
-        <span class="font-bold text-xs text-muted-on-dark block">إجمالي المبيعات</span>
-        <p id="stat-revenue-total" dir="ltr" class="font-black text-lg sm:text-xl text-bronze-gold mt-1">0 EGP</p>
-      </div>
-    </section>
+      <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 flex flex-col gap-6">
 
-    <!-- Mobile 2x2 Grid / Desktop Flex Navigation Tabs -->
-    <div class="grid grid-cols-2 sm:flex items-center gap-2 border-b border-outline-dark pb-4">
-      <button type="button" data-admin-tab="orders" class="justify-center px-4 py-2.5 rounded-xl sm:rounded-full gold-gradient-btn font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
-        <span>طلبات العملاء</span>
-        <span id="tab-orders-badge" class="px-2 py-0.5 rounded-full bg-obsidian text-bronze-gold text-xs">0</span>
-      </button>
-      <button type="button" data-admin-tab="messages" class="justify-center px-4 py-2.5 rounded-xl sm:rounded-full bg-charcoal-slate text-pure-white border border-outline-dark hover:border-bronze-gold font-bold text-xs sm:text-sm flex items-center gap-1.5">
-        <span>رسائل العملاء</span>
-        <span id="tab-messages-badge" class="px-2 py-0.5 rounded-full bg-obsidian text-[#25D366] text-xs">0</span>
-      </button>
-      <button type="button" data-admin-tab="products" class="justify-center px-4 py-2.5 rounded-xl sm:rounded-full bg-charcoal-slate text-pure-white border border-outline-dark hover:border-bronze-gold font-bold text-xs sm:text-sm flex items-center gap-1">
-        <span>المنتجات (<span id="stat-products-count">0</span>)</span>
-      </button>
-      <button type="button" data-admin-tab="settings" class="justify-center px-4 py-2.5 rounded-xl sm:rounded-full bg-charcoal-slate text-pure-white border border-outline-dark hover:border-bronze-gold font-bold text-xs sm:text-sm flex items-center gap-1">
-        <span>إعدادات الرقم</span>
-      </button>
-    </div>
-
-    <section data-admin-panel="orders" class="flex flex-col gap-4">
-      <div id="admin-orders-container" class="flex flex-col gap-4"></div>
-    </section>
-
-    <section data-admin-panel="messages" hidden class="flex flex-col gap-4">
-      <div id="admin-messages-container" class="flex flex-col gap-3"></div>
-    </section>
-
-    <section data-admin-panel="products" hidden class="flex flex-col gap-4">
-      <div class="flex items-center justify-between">
-        <h2 class="font-extrabold text-lg text-pure-white">منتجات RAOUF Store (EGP)</h2>
-        <button id="add-new-product-btn" type="button" class="inline-flex items-center gap-1 px-4 py-2.5 rounded-full gold-gradient-btn text-xs font-black">
-          <span class="material-symbols-outlined text-base">add</span>
-          <span>إضافة منتج</span>
-        </button>
-      </div>
-      <div id="admin-products-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-    </section>
-
-    <section data-admin-panel="settings" hidden>
-      <form id="admin-settings-form" class="max-w-xl rounded-2xl bg-charcoal-slate border border-outline-dark p-5 flex flex-col gap-4">
-        <h2 class="font-extrabold text-lg text-pure-white border-b border-outline-dark pb-2.5">إعدادات الواتساب والتوصيل والدفع</h2>
-
-        <label class="flex flex-col gap-1.5">
-          <span class="font-bold text-xs text-muted-on-dark">رقم الهاتف والواتساب الرسمي للمتجر</span>
-          <input id="setting-wa-number" type="tel" dir="ltr" required value="01023403147" class="rounded-xl bg-obsidian border border-outline-dark px-3.5 py-2.5 font-mono font-bold text-sm text-pure-white text-left">
-        </label>
-
-        <label class="flex flex-col gap-1.5">
-          <span class="font-bold text-xs text-muted-on-dark">رقم محفظة فودافون كاش</span>
-          <input id="setting-vf-number" type="tel" dir="ltr" required value="01023403147" class="rounded-xl bg-obsidian border border-outline-dark px-3.5 py-2.5 font-mono font-bold text-sm text-pure-white text-left">
-        </label>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <label class="flex flex-col gap-1.5">
-            <span class="font-bold text-xs text-muted-on-dark">سعر التوصيل (EGP)</span>
-            <input id="setting-shipping-fee" type="number" dir="ltr" min="0" required class="rounded-xl bg-obsidian border border-outline-dark px-3.5 py-2.5 font-mono font-bold text-sm text-pure-white text-left">
-          </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="font-bold text-xs text-muted-on-dark">التوصيل المجاني فوق (EGP)</span>
-            <input id="setting-free-threshold" type="number" dir="ltr" min="0" required class="rounded-xl bg-obsidian border border-outline-dark px-3.5 py-2.5 font-mono font-bold text-sm text-pure-white text-left">
-          </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="font-bold text-xs text-muted-on-dark">خصم الطقم (%)</span>
-            <input id="setting-bundle-discount" type="number" dir="ltr" min="0" max="70" required class="rounded-xl bg-obsidian border border-outline-dark px-3.5 py-2.5 font-mono font-bold text-sm text-pure-white text-left">
-          </label>
+        <!-- AUTH MODE WARNING (Honest guidance if still in vault_hash mode instead of Firebase Auth) -->
+        <div id="vault-mode-banner" hidden class="rounded-2xl bg-charcoal-slate border border-bronze-gold/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-right">
+            <p class="font-black text-xs sm:text-sm text-bronze-gold">وضع الحماية المؤقت مفعّل — فعّل Firebase Auth للحماية السحابية الكاملة</p>
+            <p class="font-semibold text-[11px] text-muted-on-dark mt-0.5">لوحة التحكم محمية الآن بكلمة مرور مشفرة (SHA-256). لمنع أي زائر من تعديل قاعدة البيانات على السيرفر، فعّل Email/Password وانشر القواعد من تبويب "الإعدادات والأمان".</p>
+          </div>
+          <button type="button" data-admin-tab="settings" class="shrink-0 px-4 py-2 rounded-xl gold-gradient-btn text-xs font-black">فتح إعدادات الأمان</button>
         </div>
 
-        <label class="flex flex-col gap-1.5">
-          <span class="font-bold text-xs text-muted-on-dark">رسالة الشريط العلوي</span>
-          <input id="setting-announcement" type="text" required class="rounded-xl bg-obsidian border border-outline-dark px-3.5 py-2.5 font-bold text-sm text-pure-white">
-        </label>
+        <!-- ================================================================
+             TAB 1: OVERVIEW
+             ================================================================ -->
+        <section data-admin-panel="overview" class="flex flex-col gap-5">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="rounded-2xl bg-charcoal-slate border border-outline-dark p-4">
+              <span class="text-xs font-bold text-muted-on-dark block">إجمالي المبيعات</span>
+              <p id="stat-revenue-total" dir="ltr" class="font-black text-xl sm:text-2xl text-bronze-gold mt-1">0 EGP</p>
+            </div>
+            <div class="rounded-2xl bg-charcoal-slate border border-outline-dark p-4">
+              <span class="text-xs font-bold text-muted-on-dark block">الطلبات الجديدة</span>
+              <p id="stat-pending-count" class="font-black text-2xl text-pure-white mt-1">0</p>
+            </div>
+            <div class="rounded-2xl bg-charcoal-slate border border-outline-dark p-4">
+              <span class="text-xs font-bold text-muted-on-dark block">الطلبات المكتملة</span>
+              <p id="stat-completed-count" class="font-black text-2xl text-emerald-400 mt-1">0</p>
+            </div>
+            <div class="rounded-2xl bg-charcoal-slate border border-outline-dark p-4">
+              <span class="text-xs font-bold text-muted-on-dark block">العروض النشطة الآن</span>
+              <p id="stat-active-offers-count" class="font-black text-2xl text-crimson-accent mt-1">0</p>
+            </div>
+          </div>
 
-        <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-full gold-gradient-btn text-sm font-black">
-          حفظ الإعدادات
-        </button>
-      </form>
-    </section>
-  </main>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="rounded-xl bg-charcoal-slate/70 border border-outline-dark p-3 text-center">
+              <span class="text-[11px] font-bold text-muted-on-dark block">المنتجات</span>
+              <strong id="stat-products-count" class="font-black text-lg text-pure-white">0</strong>
+            </div>
+            <div class="rounded-xl bg-charcoal-slate/70 border border-outline-dark p-3 text-center">
+              <span class="text-[11px] font-bold text-muted-on-dark block">الأقسام</span>
+              <strong id="stat-categories-count" class="font-black text-lg text-warm-sand">0</strong>
+            </div>
+            <div class="rounded-xl bg-charcoal-slate/70 border border-outline-dark p-3 text-center">
+              <span class="text-[11px] font-bold text-muted-on-dark block">إجمالي الطلبات</span>
+              <strong id="stat-orders-count" class="font-black text-lg text-pure-white">0</strong>
+            </div>
+            <div class="rounded-xl bg-charcoal-slate/70 border border-outline-dark p-3 text-center">
+              <span class="text-[11px] font-bold text-muted-on-dark block">الرسائل</span>
+              <strong id="stat-messages-count" class="font-black text-lg text-[#25D366]">0</strong>
+            </div>
+          </div>
 
-  <!-- PRODUCT ADD/EDIT MODAL -->
-  <div id="product-editor-modal" hidden class="modal-backdrop fixed inset-0 z-50 bg-obsidian/85 p-4 flex items-center justify-center overflow-y-auto">
-    <div class="modal-card w-full max-w-lg rounded-2xl bg-charcoal-slate border border-outline-dark p-5 flex flex-col gap-4">
+          <!-- Quick Actions -->
+          <div class="rounded-2xl bg-charcoal-slate border border-outline-dark p-4 flex flex-col gap-3">
+            <h2 class="font-extrabold text-sm text-bronze-gold">إجراءات سريعة</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <button type="button" id="quick-add-product-btn" class="py-3 px-3 rounded-xl gold-gradient-btn text-xs font-black flex items-center justify-center gap-1.5">
+                <span class="material-symbols-outlined text-base">add_box</span>منتج جديد
+              </button>
+              <button type="button" id="quick-add-offer-btn" class="py-3 px-3 rounded-xl bg-crimson-accent text-pure-white text-xs font-black flex items-center justify-center gap-1.5">
+                <span class="material-symbols-outlined text-base">local_offer</span>عرض جديد
+              </button>
+              <button type="button" id="quick-add-category-btn" class="py-3 px-3 rounded-xl bg-obsidian border border-outline-dark hover:border-bronze-gold text-xs font-extrabold flex items-center justify-center gap-1.5">
+                <span class="material-symbols-outlined text-base text-bronze-gold">create_new_folder</span>قسم جديد
+              </button>
+              <button type="button" data-admin-tab="design" class="py-3 px-3 rounded-xl bg-obsidian border border-outline-dark hover:border-bronze-gold text-xs font-extrabold flex items-center justify-center gap-1.5">
+                <span class="material-symbols-outlined text-base text-bronze-gold">image</span>تعديل البانر
+              </button>
+            </div>
+          </div>
+
+          <!-- Low Stock Alerts -->
+          <div id="low-stock-alert-box" hidden class="rounded-2xl bg-crimson-accent/10 border border-crimson-accent/50 p-4 flex flex-col gap-2">
+            <h3 class="font-extrabold text-xs text-crimson-accent flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-base">warning</span>
+              منتجات قربت تخلص من المخزون (5 قطع أو أقل)
+            </h3>
+            <div id="low-stock-list" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Recent Orders Preview -->
+          <div class="rounded-2xl bg-charcoal-slate border border-outline-dark p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-extrabold text-sm text-pure-white">أحدث الطلبات</h2>
+              <button type="button" data-admin-tab="orders" class="text-xs font-extrabold text-bronze-gold hover:underline">عرض الكل</button>
+            </div>
+            <div id="overview-recent-orders" class="flex flex-col gap-2"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             TAB 2: PRODUCTS MANAGEMENT
+             ================================================================ -->
+        <section data-admin-panel="products" hidden class="flex flex-col gap-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-black text-lg text-pure-white">إدارة المنتجات والمخزون والألوان</h2>
+              <p class="text-xs font-bold text-muted-on-dark">أي تعديل أو رفع صورة يظهر على المتجر فوراً</p>
+            </div>
+            <button id="add-new-product-btn" type="button" class="inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-full gold-gradient-btn text-xs sm:text-sm font-black">
+              <span class="material-symbols-outlined text-lg">add</span>
+              <span>إضافة منتج جديد</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input id="admin-prod-search" type="search" placeholder="ابحث باسم المنتج أو الكود..." class="rounded-xl bg-charcoal-slate border border-outline-dark px-3.5 py-2.5 text-xs font-bold text-pure-white">
+            <select id="admin-prod-filter-cat" class="rounded-xl bg-charcoal-slate border border-outline-dark px-3.5 py-2.5 text-xs font-bold text-pure-white">
+              <option value="all">كل الأقسام</option>
+            </select>
+            <select id="admin-prod-filter-stock" class="rounded-xl bg-charcoal-slate border border-outline-dark px-3.5 py-2.5 text-xs font-bold text-pure-white">
+              <option value="all">كل حالات المخزون</option>
+              <option value="low">مخزون منخفض (≤ 5)</option>
+              <option value="out">نفد المخزون (0)</option>
+              <option value="discounted">منتجات عليها خصم</option>
+            </select>
+          </div>
+
+          <div id="admin-products-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </section>
+
+        <!-- ================================================================
+             TAB 3: OFFERS & DISCOUNTS
+             ================================================================ -->
+        <section data-admin-panel="offers" hidden class="flex flex-col gap-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-black text-lg text-pure-white">إدارة العروض والخصومات التلقائية</h2>
+              <p class="text-xs font-bold text-muted-on-dark">العرض النشط يُخصم تلقائياً من الأسعار ويظهر في قسم العروض بالموقع</p>
+            </div>
+            <button id="add-new-offer-btn" type="button" class="inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-full gold-gradient-btn text-xs sm:text-sm font-black">
+              <span class="material-symbols-outlined text-lg">add</span>
+              <span>إنشاء عرض جديد</span>
+            </button>
+          </div>
+
+          <div id="admin-offers-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </section>
+
+        <!-- ================================================================
+             TAB 4: CATEGORIES MANAGEMENT
+             ================================================================ -->
+        <section data-admin-panel="categories" hidden class="flex flex-col gap-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-black text-lg text-pure-white">إدارة أقسام المتجر</h2>
+              <p class="text-xs font-bold text-muted-on-dark">أضف أو عدل أو احذف الأقسام — تظهر مباشرة في القائمة والصفحة الرئيسية</p>
+            </div>
+            <button id="add-new-category-btn" type="button" class="inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-full gold-gradient-btn text-xs sm:text-sm font-black">
+              <span class="material-symbols-outlined text-lg">add</span>
+              <span>إضافة قسم جديد</span>
+            </button>
+          </div>
+
+          <!-- 1-Tap Quick-Add Requested Presets -->
+          <div class="rounded-2xl bg-charcoal-slate border border-outline-dark p-4 flex flex-col gap-2.5">
+            <span class="text-xs font-extrabold text-bronze-gold">إضافة سريعة لأقسام مقترحة:</span>
+            <div id="category-presets-bar" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div id="admin-categories-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </section>
+
+        <!-- ================================================================
+             TAB 5: DESIGN, BANNERS & HOMEPAGE TEXTS
+             ================================================================ -->
+        <section data-admin-panel="design" hidden>
+          <form id="admin-design-form" class="flex flex-col gap-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="font-black text-lg text-pure-white">إدارة الصور والبانرات ونصوص الصفحة الرئيسية</h2>
+                <p class="text-xs font-bold text-muted-on-dark">ارفع صورة جديدة مباشرة من الموبايل أو الكمبيوتر وعدّل أي عنوان في المتجر</p>
+              </div>
+              <button type="submit" class="px-6 py-3 rounded-full gold-gradient-btn text-xs sm:text-sm font-black shrink-0">
+                حفظ التغييرات على الموقع
+              </button>
+            </div>
+
+            <!-- Hero Banner & Texts -->
+            <div class="rounded-2xl bg-charcoal-slate border border-outline-dark p-5 flex flex-col gap-4">
+              <h3 class="font-extrabold text-base text-bronze-gold border-b border-outline-dark pb-2">البانر الرئيسي (أول الصفحة)</h3>
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                <div class="md:col-span-5 flex flex-col gap-2">
+                  <img id="design-hero-preview" src="images/image_1.png" alt="معاينة البانر" class="w-full h-44 object-cover rounded-xl border border-outline-dark bg-obsidian">
+                  <div class="flex gap-2">
+                    <label class="flex-1 py-2 px-3 rounded-xl bg-obsidian border border-bronze-gold text-bronze-gold text-xs font-extrabold text-center cursor-pointer hover:bg-bronze-gold hover:text-obsidian transition-colors">
+                      رفع صورة بانر جديدة
+                      <input type="file" accept="image/*" data-upload-target="design-hero-image" data-upload-preview="design-hero-preview" data-upload-folder="banners" class="sr-only">
+                    </label>
+                  </div>
+                  <input id="design-hero-image" type="text" dir="ltr" placeholder="images/image_1.png" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-mono text-[11px] text-pure-white text-left">
+                </div>
+
+                <div class="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <label class="flex flex-col gap-1 sm:col-span-2">
+                    <span class="font-bold text-muted-on-dark">العنوان الرئيسي</span>
+                    <input id="design-hero-title" type="text" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2.5 font-bold text-sm text-pure-white">
+                  </label>
+                  <label class="flex flex-col gap-1">
+                    <span class="font-bold text-muted-on-dark">شارة البانر</span>
+                    <input id="design-hero-badge" type="text" dir="ltr" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white text-left">
+                  </label>
+                  <label class="flex flex-col gap-1">
+                    <span class="font-bold text-muted-on-dark">سطر التوصيل</span>
+                    <input id="design-hero-delivery" type="text" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white">
+                  </label>
+                  <label class="flex flex-col gap-1">
+                    <span class="font-bold text-muted-on-dark">زر الشراء الأساسي</span>
+                    <input id="design-hero-cta" type="text" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white">
+                  </label>
+                  <label class="flex flex-col gap-1">
+                    <span class="font-bold text-muted-on-dark">زر الواتساب</span>
+                    <input id="design-hero-wa" type="text" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white">
+                  </label>
+                  <label class="flex flex-col gap-1">
+                    <span class="font-bold text-muted-on-dark">كلمة مميزة 1</span>
+                    <input id="design-hero-tag1" type="text" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white">
+                  </label>
+                  <label class="flex flex-col gap-1">
+                    <span class="font-bold text-muted-on-dark">كلمة مميزة 2</span>
+                    <input id="design-hero-tag2" type="text" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white">
+                  </label>
+                  <label class="flex flex-col gap-1 sm:col-span-2">
+                    <span class="font-bold text-muted-on-dark">كلمة مميزة 3</span>
+                    <input id="design-hero-tag3" type="text" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white">
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section Images & Titles -->
+            <div class="rounded-2xl bg-charcoal-slate border border-outline-dark p-5 flex flex-col gap-4">
+              <h3 class="font-extrabold text-base text-bronze-gold border-b border-outline-dark pb-2">عناوين وصور الأقسام الرئيسية</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div class="rounded-xl bg-obsidian border border-outline-dark p-3.5 flex flex-col gap-2.5">
+                  <strong class="text-warm-sand">قسم التيشيرتات</strong>
+                  <input id="design-tees-badge" type="text" placeholder="الشارة" class="rounded-lg bg-charcoal-slate border border-outline-dark px-3 py-2 font-bold text-pure-white">
+                  <input id="design-tees-title" type="text" placeholder="العنوان" class="rounded-lg bg-charcoal-slate border border-outline-dark px-3 py-2 font-bold text-pure-white">
+                  <input id="design-tees-subtitle" type="text" placeholder="الوصف المختصر" class="rounded-lg bg-charcoal-slate border border-outline-dark px-3 py-2 font-bold text-pure-white">
+                </div>
+
+                <div class="rounded-xl bg-obsidian border border-outline-dark p-3.5 flex flex-col gap-2.5">
+                  <strong class="text-warm-sand">قسم الاستريتشات</strong>
+                  <input id="design-leggings-badge" type="text" placeholder="الشارة" class="rounded-lg bg-charcoal-slate border border-outline-dark px-3 py-2 font-bold text-pure-white">
+                  <input id="design-leggings-title" type="text" placeholder="العنوان" class="rounded-lg bg-charcoal-slate border border-outline-dark px-3 py-2 font-bold text-pure-white">
+                  <input id="design-leggings-subtitle" type="text" placeholder="الوصف المختصر" class="rounded-lg bg-charcoal-slate border border-outline-dark px-3 py-2 font-bold text-pure-white">
+                </div>
+
+                <div class="md:col-span-2 rounded-xl bg-obsidian border border-outline-dark p-3.5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                  <div class="sm:col-span-4 flex flex-col gap-2">
+                    <img id="design-shorts-preview" src="images/image_5.png" alt="صورة قسم الشورتات" class="w-full h-32 object-cover rounded-lg border border-outline-dark">
+                    <label class="py-1.5 px-2 rounded-lg border border-bronze-gold text-bronze-gold text-[11px] font-extrabold text-center cursor-pointer">
+                      تغيير صورة قسم الشورتات
+                      <input type="file" accept="image/*" data-upload-target="design-shorts-img" data-upload-preview="design-shorts-preview" data-upload-folder="banners" class="sr-only">
+                    </label>
+                  </div>
+                  <div class="sm:col-span-8 flex flex-col gap-2.5">
+                    <strong class="text-warm-sand">قسم الشورتات المخططة</strong>
+                    <input id="design-shorts-badge" type="text" placeholder="الشارة" class="rounded-lg bg-charcoal-slate border border-outline-dark px-3 py-2 font-bold text-pure-white">
+                    <input id="design-shorts-title" type="text" placeholder="العنوان" class="rounded-lg bg-charcoal-slate border border-outline-dark px-3 py-2 font-bold text-pure-white">
+                    <input id="design-shorts-subtitle" type="text" placeholder="الوصف المختصر" class="rounded-lg bg-charcoal-slate border border-outline-dark px-3 py-2 font-bold text-pure-white">
+                    <input id="design-shorts-img" type="text" dir="ltr" placeholder="images/image_5.png" class="rounded-lg bg-charcoal-slate border border-outline-dark px-3 py-1.5 font-mono text-[11px] text-pure-white text-left">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- About & Rating -->
+            <div class="rounded-2xl bg-charcoal-slate border border-outline-dark p-5 flex flex-col gap-3 text-xs">
+              <h3 class="font-extrabold text-base text-bronze-gold border-b border-outline-dark pb-2">قسم "عن المتجر" والتقييم</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="flex flex-col gap-1">
+                  <span class="font-bold text-muted-on-dark">التقييم الرقمي</span>
+                  <input id="design-rating-score" type="text" dir="ltr" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white text-left">
+                </label>
+                <label class="flex flex-col gap-1">
+                  <span class="font-bold text-muted-on-dark">وصف التقييم</span>
+                  <input id="design-rating-label" type="text" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white">
+                </label>
+                <label class="flex flex-col gap-1">
+                  <span class="font-bold text-muted-on-dark">عنوان بطاقة عن المتجر</span>
+                  <input id="design-about-title" type="text" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white">
+                </label>
+                <label class="flex flex-col gap-1">
+                  <span class="font-bold text-muted-on-dark">وصف مختصر</span>
+                  <input id="design-about-subtitle" type="text" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white">
+                </label>
+                <label class="flex flex-col gap-1 sm:col-span-2">
+                  <span class="font-bold text-muted-on-dark">نبذة المتجر</span>
+                  <textarea id="design-about-desc" rows="3" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white"></textarea>
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" class="self-start px-8 py-3.5 rounded-full gold-gradient-btn text-sm font-black">
+              حفظ كل تعديلات التصميم
+            </button>
+          </form>
+        </section>
+
+        <!-- ================================================================
+             TAB 6: ORDERS
+             ================================================================ -->
+        <section data-admin-panel="orders" hidden class="flex flex-col gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <input id="admin-order-search" type="search" placeholder="ابحث برقم الطلب أو اسم العميل أو رقم الموبايل..." class="sm:col-span-6 rounded-xl bg-charcoal-slate border border-outline-dark px-3.5 py-2.5 text-xs font-bold text-pure-white">
+            <div id="order-status-filters" class="sm:col-span-6 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <button type="button" data-ord-filter="all" class="ord-filter-btn shrink-0 px-3 py-2 rounded-full text-xs font-extrabold gold-gradient-btn">الكل</button>
+              <button type="button" data-ord-filter="pending" class="ord-filter-btn shrink-0 px-3 py-2 rounded-full text-xs font-bold bg-charcoal-slate border border-outline-dark">جديد</button>
+              <button type="button" data-ord-filter="confirmed" class="ord-filter-btn shrink-0 px-3 py-2 rounded-full text-xs font-bold bg-charcoal-slate border border-outline-dark">مؤكد</button>
+              <button type="button" data-ord-filter="shipped" class="ord-filter-btn shrink-0 px-3 py-2 rounded-full text-xs font-bold bg-charcoal-slate border border-outline-dark">في التوصيل</button>
+              <button type="button" data-ord-filter="delivered" class="ord-filter-btn shrink-0 px-3 py-2 rounded-full text-xs font-bold bg-charcoal-slate border border-outline-dark">مكتمل</button>
+              <button type="button" data-ord-filter="cancelled" class="ord-filter-btn shrink-0 px-3 py-2 rounded-full text-xs font-bold bg-charcoal-slate border border-outline-dark">ملغي</button>
+            </div>
+          </div>
+
+          <div id="admin-orders-container" class="flex flex-col gap-3.5"></div>
+        </section>
+
+        <!-- ================================================================
+             TAB 7: MESSAGES & REVIEWS
+             ================================================================ -->
+        <section data-admin-panel="messages" hidden class="flex flex-col gap-6">
+          <div class="flex flex-col gap-3">
+            <h2 class="font-black text-lg text-pure-white">رسائل التواصل من العملاء</h2>
+            <div id="admin-messages-container" class="flex flex-col gap-3"></div>
+          </div>
+
+          <div class="border-t border-outline-dark pt-5 flex flex-col gap-4">
+            <h2 class="font-black text-lg text-pure-white">إدارة تقييمات العملاء الظاهرة في المتجر</h2>
+            <form id="admin-review-form" class="rounded-2xl bg-charcoal-slate border border-outline-dark p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs">
+              <input id="rev-name" type="text" required placeholder="اسم العميل والمدينة (مثال: خالد علي — الجيزة)" class="sm:col-span-4 rounded-xl bg-obsidian border border-outline-dark px-3 py-2.5 font-bold text-pure-white">
+              <input id="rev-item" type="text" placeholder="المنتج الذي اشتراه" class="sm:col-span-3 rounded-xl bg-obsidian border border-outline-dark px-3 py-2.5 font-bold text-pure-white">
+              <select id="rev-rating" class="sm:col-span-2 rounded-xl bg-obsidian border border-outline-dark px-3 py-2.5 font-bold text-pure-white">
+                <option value="5">5 نجوم</option>
+                <option value="4">4 نجوم</option>
+              </select>
+              <button type="submit" class="sm:col-span-3 rounded-xl gold-gradient-btn font-black py-2.5">إضافة تقييم</button>
+              <input id="rev-comment" type="text" required placeholder="نص رأي العميل..." class="sm:col-span-12 rounded-xl bg-obsidian border border-outline-dark px-3 py-2.5 font-bold text-pure-white">
+            </form>
+            <div id="admin-reviews-list" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             TAB 8: STORE SETTINGS & SECURITY
+             ================================================================ -->
+        <section data-admin-panel="settings" hidden class="flex flex-col gap-5">
+          <!-- Store & WhatsApp Settings -->
+          <form id="admin-settings-form" class="rounded-2xl bg-charcoal-slate border border-outline-dark p-5 flex flex-col gap-4">
+            <h2 class="font-black text-lg text-pure-white border-b border-outline-dark pb-2.5">إعدادات الواتساب والتوصيل والدفع</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <label class="flex flex-col gap-1">
+                <span class="font-bold text-muted-on-dark">رقم الهاتف والواتساب الرسمي</span>
+                <input id="setting-wa-number" type="tel" dir="ltr" required value="01023403147" class="rounded-xl bg-obsidian border border-outline-dark px-3.5 py-2.5 font-mono font-bold text-sm text-pure-white text-left">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-bold text-muted-on-dark">رقم محفظة فودافون كاش</span>
+                <input id="setting-vf-number" type="tel" dir="ltr" required value="01023403147" class="rounded-xl bg-obsidian border border-outline-dark px-3.5 py-2.5 font-mono font-bold text-sm text-pure-white text-left">
+              </label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <label class="flex flex-col gap-1">
+                <span class="font-bold text-muted-on-dark">سعر التوصيل (EGP)</span>
+                <input id="setting-shipping-fee" type="number" dir="ltr" min="0" required class="rounded-xl bg-obsidian border border-outline-dark px-3.5 py-2.5 font-mono font-bold text-sm text-pure-white text-left">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-bold text-muted-on-dark">التوصيل المجاني فوق (EGP)</span>
+                <input id="setting-free-threshold" type="number" dir="ltr" min="0" required class="rounded-xl bg-obsidian border border-outline-dark px-3.5 py-2.5 font-mono font-bold text-sm text-pure-white text-left">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-bold text-muted-on-dark">خصم الطقم (%)</span>
+                <input id="setting-bundle-discount" type="number" dir="ltr" min="0" max="70" required class="rounded-xl bg-obsidian border border-outline-dark px-3.5 py-2.5 font-mono font-bold text-sm text-pure-white text-left">
+              </label>
+            </div>
+            <label class="flex flex-col gap-1 text-xs">
+              <span class="font-bold text-muted-on-dark">نص الشريط الإعلاني العلوي</span>
+              <input id="setting-announcement" type="text" required class="rounded-xl bg-obsidian border border-outline-dark px-3.5 py-2.5 font-bold text-sm text-pure-white">
+            </label>
+            <button type="submit" class="self-start px-6 py-3 rounded-full gold-gradient-btn text-xs sm:text-sm font-black">حفظ إعدادات المتجر</button>
+          </form>
+
+          <!-- Change Admin Password -->
+          <form id="admin-password-form" class="rounded-2xl bg-charcoal-slate border border-outline-dark p-5 flex flex-col gap-4">
+            <h2 class="font-black text-lg text-pure-white border-b border-outline-dark pb-2.5">تغيير كلمة مرور المدير</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <input id="pass-current" type="password" dir="ltr" required placeholder="كلمة المرور الحالية" class="rounded-xl bg-obsidian border border-outline-dark px-3.5 py-2.5 font-bold text-sm text-pure-white text-left">
+              <input id="pass-new" type="password" dir="ltr" minlength="8" required placeholder="كلمة المرور الجديدة (8+)" class="rounded-xl bg-obsidian border border-outline-dark px-3.5 py-2.5 font-bold text-sm text-pure-white text-left">
+              <input id="pass-confirm" type="password" dir="ltr" minlength="8" required placeholder="تأكيد الجديدة" class="rounded-xl bg-obsidian border border-outline-dark px-3.5 py-2.5 font-bold text-sm text-pure-white text-left">
+            </div>
+            <button type="submit" class="self-start px-6 py-2.5 rounded-full bg-obsidian border border-bronze-gold text-bronze-gold hover:bg-bronze-gold hover:text-obsidian text-xs font-black transition-colors">
+              تحديث كلمة المرور
+            </button>
+          </form>
+
+          <!-- Firebase Security Rules Setup Helper -->
+          <div class="rounded-2xl bg-charcoal-slate border border-bronze-gold/50 p-5 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="font-black text-base text-bronze-gold">حماية قاعدة البيانات السحابية (Firestore Rules)</h2>
+                <p class="text-xs font-semibold text-muted-on-dark mt-0.5">
+                  لتأمين المتجر بالكامل ومنع أي زائر من التعديل على الأسعار أو المنتجات أو الصور على السيرفر:
+                  1) فعّل <strong dir="ltr" class="text-pure-white">Email/Password</strong> في Firebase Authentication،
+                  2) انشر القواعد التالية في Firestore Rules.
+                </p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="copy-rules-btn" type="button" class="px-4 py-2 rounded-xl gold-gradient-btn text-xs font-black">نسخ القواعد</button>
+                <a href="https://console.firebase.google.com/project/raouf-662e3/authentication/providers" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-obsidian border border-outline-dark text-xs font-extrabold">فتح Auth</a>
+                <a href="https://console.firebase.google.com/project/raouf-662e3/firestore/rules" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-obsidian border border-outline-dark text-xs font-extrabold">فتح Rules</a>
+              </div>
+            </div>
+            <pre id="firestore-rules-code" dir="ltr" class="rounded-xl bg-obsidian border border-outline-dark p-3.5 font-mono text-[11px] text-warm-sand overflow-x-auto text-left"></pre>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       PRODUCT FULL EDITOR MODAL (Images, Colors, Sizes, Prices, Stock, Sale)
+       ====================================================================== -->
+  <div id="product-editor-modal" hidden class="modal-backdrop fixed inset-0 z-50 bg-obsidian/85 p-3 sm:p-5 flex items-start justify-center overflow-y-auto">
+    <div class="modal-card w-full max-w-2xl rounded-2xl bg-charcoal-slate border border-outline-dark p-4 sm:p-6 my-4 flex flex-col gap-4">
       <div class="flex items-center justify-between border-b border-outline-dark pb-3">
-        <h3 id="product-editor-title" class="font-extrabold text-lg text-pure-white">إضافة منتج</h3>
+        <h3 id="product-editor-title" class="font-black text-lg text-pure-white">إضافة منتج جديد</h3>
         <button id="close-product-editor" type="button" class="w-9 h-9 rounded-full bg-obsidian border border-outline-dark flex items-center justify-center">
           <span class="material-symbols-outlined text-base">close</span>
         </button>
       </div>
 
-      <form id="product-editor-form" class="flex flex-col gap-3 text-sm">
+      <form id="product-editor-form" class="flex flex-col gap-4 text-xs">
         <input id="prod-id" type="hidden">
-        <label class="flex flex-col gap-1">
-          <span class="font-bold text-xs text-muted-on-dark">اسم القطعة</span>
-          <input id="prod-name" type="text" required class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white">
-        </label>
-        <label class="flex flex-col gap-1">
-          <span class="font-bold text-xs text-muted-on-dark">الوصف المختصر</span>
-          <input id="prod-subtitle" type="text" required class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white">
-        </label>
-        <div class="grid grid-cols-2 gap-3">
-          <label class="flex flex-col gap-1">
-            <span class="font-bold text-xs text-muted-on-dark">السعر (EGP)</span>
-            <input id="prod-price" type="number" dir="ltr" min="1" required class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-mono font-bold text-pure-white text-left">
+
+        <!-- Main Photo Upload -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center rounded-xl bg-obsidian border border-outline-dark p-3">
+          <img id="prod-img-preview" src="images/image_2.png" alt="صورة المنتج" class="sm:col-span-3 w-full h-28 object-cover rounded-lg border border-outline-dark bg-charcoal-slate">
+          <div class="sm:col-span-9 flex flex-col gap-2">
+            <span class="font-extrabold text-warm-sand">الصورة الرئيسية للمنتج</span>
+            <label class="py-2 px-3 rounded-xl bg-charcoal-slate border border-bronze-gold text-bronze-gold font-extrabold text-center cursor-pointer hover:bg-bronze-gold hover:text-obsidian transition-colors">
+              رفع صورة من الموبايل أو الكمبيوتر
+              <input id="prod-main-file-input" type="file" accept="image/*" class="sr-only">
+            </label>
+            <input id="prod-image" type="text" dir="ltr" placeholder="images/image_2.png أو رابط صورة" class="rounded-lg bg-charcoal-slate border border-outline-dark px-3 py-1.5 font-mono text-[11px] text-pure-white text-left">
+          </div>
+        </div>
+
+        <!-- Basic Info -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="flex flex-col gap-1 sm:col-span-2">
+            <span class="font-bold text-muted-on-dark">اسم المنتج *</span>
+            <input id="prod-name" type="text" required class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2.5 text-sm font-bold text-pure-white">
           </label>
-          <label class="flex flex-col gap-1">
-            <span class="font-bold text-xs text-muted-on-dark">المخزون</span>
-            <input id="prod-stock" type="number" dir="ltr" min="0" required class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-mono font-bold text-pure-white text-left">
+          <label class="flex flex-col gap-1 sm:col-span-2">
+            <span class="font-bold text-muted-on-dark">وصف مختصر تحت الاسم</span>
+            <input id="prod-subtitle" type="text" required class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 text-sm font-bold text-pure-white">
+          </label>
+          <label class="flex flex-col gap-1 sm:col-span-2">
+            <span class="font-bold text-muted-on-dark">الوصف الكامل للمنتج (يظهر في صفحة المنتج)</span>
+            <textarea id="prod-description" rows="2" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white"></textarea>
           </label>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+
+        <!-- Pricing (Before & After Discount) & Stock -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-xl bg-obsidian border border-outline-dark p-3">
           <label class="flex flex-col gap-1">
-            <span class="font-bold text-xs text-muted-on-dark">القسم</span>
-            <select id="prod-category" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white">
-              <option value="tees">تيشيرتات رياضية</option>
-              <option value="shorts">شورتات مخططة</option>
-              <option value="leggings">استريتشات ضاغطة</option>
-            </select>
+            <span class="font-bold text-bronze-gold">السعر بعد الخصم (EGP) *</span>
+            <input id="prod-price" type="number" dir="ltr" min="1" required class="rounded-lg bg-charcoal-slate border border-outline-dark px-3 py-2 font-mono font-black text-sm text-pure-white text-left">
           </label>
           <label class="flex flex-col gap-1">
-            <span class="font-bold text-xs text-muted-on-dark">التصنيف</span>
+            <span class="font-bold text-muted-on-dark">السعر قبل الخصم (اختياري)</span>
+            <input id="prod-old-price" type="number" dir="ltr" min="0" placeholder="مثال: 1050" class="rounded-lg bg-charcoal-slate border border-outline-dark px-3 py-2 font-mono font-bold text-sm text-pure-white text-left">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-bold text-muted-on-dark">الكمية بالمخزون *</span>
+            <input id="prod-stock" type="number" dir="ltr" min="0" required class="rounded-lg bg-charcoal-slate border border-outline-dark px-3 py-2 font-mono font-bold text-sm text-pure-white text-left">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-bold text-muted-on-dark">كود المنتج (SKU)</span>
+            <input id="prod-sku" type="text" dir="ltr" placeholder="RF-NEW-01" class="rounded-lg bg-charcoal-slate border border-outline-dark px-3 py-2 font-mono text-xs text-pure-white text-left">
+          </label>
+        </div>
+
+        <!-- Category, Gender & Badge -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <label class="flex flex-col gap-1">
+            <span class="font-bold text-muted-on-dark">القسم</span>
+            <select id="prod-category" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white"></select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-bold text-muted-on-dark">التصنيف</span>
             <select id="prod-gender" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white">
               <option value="mens">رجالي / شبابي</option>
               <option value="womens">حريمي</option>
+              <option value="unisex">للجنسين</option>
             </select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-bold text-muted-on-dark">الشارة (جديد / الأكثر مبيعاً)</span>
+            <input id="prod-badge" type="text" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white">
+          </label>
+        </div>
+
+        <!-- Sizes Selector -->
+        <div class="rounded-xl bg-obsidian border border-outline-dark p-3 flex flex-col gap-2">
+          <span class="font-extrabold text-warm-sand">المقاسات المتاحة لهذا المنتج</span>
+          <div id="prod-sizes-checkboxes" class="flex flex-wrap gap-2"></div>
+          <input id="prod-custom-sizes" type="text" dir="ltr" placeholder="مقاسات إضافية مفصولة بفاصلة مثل: 41, 42, 43" class="rounded-lg bg-charcoal-slate border border-outline-dark px-3 py-1.5 font-mono text-[11px] text-pure-white text-left">
+        </div>
+
+        <!-- Dynamic Colors Editor -->
+        <div class="rounded-xl bg-obsidian border border-outline-dark p-3 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-warm-sand">ألوان المنتج (مع إمكانية رفع صورة لكل لون)</span>
+            <button id="add-prod-color-row-btn" type="button" class="px-3 py-1 rounded-lg bg-bronze-gold text-obsidian font-black text-[11px]">+ إضافة لون</button>
+          </div>
+          <div id="prod-colors-rows" class="flex flex-col gap-2"></div>
+        </div>
+
+        <!-- Gallery Multi-Upload -->
+        <div class="rounded-xl bg-obsidian border border-outline-dark p-3 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-warm-sand">معرض الصور الإضافية</span>
+            <label class="px-3 py-1 rounded-lg border border-bronze-gold text-bronze-gold font-extrabold text-[11px] cursor-pointer">
+              + رفع صور إضافية
+              <input id="prod-gallery-file-input" type="file" accept="image/*" multiple class="sr-only">
+            </label>
+          </div>
+          <div id="prod-gallery-list" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4">
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input id="prod-is-new" type="checkbox" class="rounded bg-obsidian border-outline-dark text-bronze-gold">
+            <span class="font-bold text-warm-sand">إظهار ضمن "وصلنا حديثاً"</span>
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input id="prod-is-active" type="checkbox" checked class="rounded bg-obsidian border-outline-dark text-emerald-500">
+            <span class="font-bold text-pure-white">ظاهر للعملاء على الموقع</span>
+          </label>
+        </div>
+
+        <button id="prod-save-btn" type="submit" class="w-full py-3.5 px-6 rounded-full gold-gradient-btn text-sm font-black">
+          حفظ المنتج ونشره على الموقع فوراً
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       OFFER / DISCOUNT MODAL
+       ====================================================================== -->
+  <div id="offer-editor-modal" hidden class="modal-backdrop fixed inset-0 z-50 bg-obsidian/85 p-3 sm:p-5 flex items-start justify-center overflow-y-auto">
+    <div class="modal-card w-full max-w-lg rounded-2xl bg-charcoal-slate border border-outline-dark p-5 my-6 flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-outline-dark pb-3">
+        <h3 id="offer-editor-title" class="font-black text-lg text-pure-white">إنشاء عرض أو خصم جديد</h3>
+        <button id="close-offer-editor" type="button" class="w-9 h-9 rounded-full bg-obsidian border border-outline-dark flex items-center justify-center">
+          <span class="material-symbols-outlined text-base">close</span>
+        </button>
+      </div>
+
+      <form id="offer-editor-form" class="flex flex-col gap-3 text-xs">
+        <input id="offer-id" type="hidden">
+        <label class="flex flex-col gap-1">
+          <span class="font-bold text-muted-on-dark">عنوان العرض *</span>
+          <input id="offer-title" type="text" required placeholder="مثال: خصم الجمعة الذهبية 20%" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2.5 text-sm font-bold text-pure-white">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-bold text-muted-on-dark">وصف قصير للعرض</span>
+          <input id="offer-desc" type="text" placeholder="لفترة محدودة على كل التيشيرتات" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white">
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="flex flex-col gap-1">
+            <span class="font-bold text-muted-on-dark">نوع الخصم</span>
+            <select id="offer-type" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white">
+              <option value="percent">نسبة مئوية (%)</option>
+              <option value="fixed">مبلغ ثابت (EGP)</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-bold text-bronze-gold">قيمة الخصم *</span>
+            <input id="offer-value" type="number" dir="ltr" min="1" required placeholder="20" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-mono font-black text-sm text-pure-white text-left">
           </label>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <label class="flex flex-col gap-1">
-            <span class="font-bold text-xs text-muted-on-dark">الشارة</span>
-            <input id="prod-badge" type="text" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white">
+            <span class="font-bold text-muted-on-dark">تاريخ البداية</span>
+            <input id="offer-start" type="datetime-local" dir="ltr" class="rounded-xl bg-obsidian border border-outline-dark px-2.5 py-2 font-mono text-[11px] text-pure-white text-left">
           </label>
           <label class="flex flex-col gap-1">
-            <span class="font-bold text-xs text-muted-on-dark">الصورة</span>
-            <input id="prod-image" type="text" dir="ltr" placeholder="images/image_2.png" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-mono text-xs text-pure-white text-left">
+            <span class="font-bold text-muted-on-dark">تاريخ النهاية</span>
+            <input id="offer-end" type="datetime-local" dir="ltr" class="rounded-xl bg-obsidian border border-outline-dark px-2.5 py-2 font-mono text-[11px] text-pure-white text-left">
           </label>
         </div>
-        <label class="inline-flex items-center gap-2 pt-1 cursor-pointer">
-          <input id="prod-is-new" type="checkbox" class="rounded bg-obsidian border-outline-dark text-bronze-gold">
-          <span class="font-bold text-xs text-warm-sand">عرض ضمن "وصلنا حديثاً"</span>
+
+        <label class="flex flex-col gap-1">
+          <span class="font-bold text-muted-on-dark">نطاق تطبيق العرض</span>
+          <select id="offer-scope" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white">
+            <option value="all">جميع منتجات المتجر</option>
+            <option value="category">قسم محدد</option>
+            <option value="products">منتجات محددة بالاختيار</option>
+          </select>
         </label>
-        <button type="submit" class="mt-2 py-3 px-5 rounded-full gold-gradient-btn text-sm font-black">
-          حفظ المنتج
+
+        <div id="offer-cat-wrap" hidden>
+          <select id="offer-target-cat" class="w-full rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white"></select>
+        </div>
+
+        <div id="offer-prods-wrap" hidden class="max-h-40 overflow-y-auto rounded-xl bg-obsidian border border-outline-dark p-2.5 flex flex-col gap-1.5"></div>
+
+        <div class="flex items-center gap-3">
+          <label class="flex-1 py-2 px-3 rounded-xl border border-bronze-gold text-bronze-gold text-center font-extrabold cursor-pointer">
+            رفع صورة بانر للعرض (اختياري)
+            <input type="file" accept="image/*" data-upload-target="offer-banner" data-upload-folder="offers" class="sr-only">
+          </label>
+          <input id="offer-banner" type="hidden">
+        </div>
+
+        <label class="inline-flex items-center gap-2 cursor-pointer">
+          <input id="offer-active" type="checkbox" checked class="rounded bg-obsidian border-outline-dark text-emerald-500">
+          <span class="font-bold text-warm-sand">تفعيل العرض فوراً</span>
+        </label>
+
+        <button type="submit" class="w-full py-3 rounded-full gold-gradient-btn text-sm font-black">حفظ وتطبيق العرض تلقائياً</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       CATEGORY EDITOR MODAL
+       ====================================================================== -->
+  <div id="category-editor-modal" hidden class="modal-backdrop fixed inset-0 z-50 bg-obsidian/85 p-3 sm:p-5 flex items-start justify-center overflow-y-auto">
+    <div class="modal-card w-full max-w-md rounded-2xl bg-charcoal-slate border border-outline-dark p-5 my-6 flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-outline-dark pb-3">
+        <h3 id="cat-editor-title" class="font-black text-lg text-pure-white">إضافة قسم جديد</h3>
+        <button id="close-cat-editor" type="button" class="w-9 h-9 rounded-full bg-obsidian border border-outline-dark flex items-center justify-center">
+          <span class="material-symbols-outlined text-base">close</span>
         </button>
+      </div>
+
+      <form id="category-editor-form" class="flex flex-col gap-3 text-xs">
+        <input id="cat-id" type="hidden">
+        <div class="flex items-center gap-3">
+          <img id="cat-img-preview" src="images/image_1.png" alt="" class="w-16 h-16 rounded-xl object-cover border border-outline-dark bg-obsidian shrink-0">
+          <label class="flex-1 py-2.5 px-3 rounded-xl border border-bronze-gold text-bronze-gold text-center font-extrabold cursor-pointer">
+            رفع صورة للقسم
+            <input type="file" accept="image/*" data-upload-target="cat-image" data-upload-preview="cat-img-preview" data-upload-folder="categories" class="sr-only">
+          </label>
+        </div>
+        <input id="cat-image" type="text" dir="ltr" placeholder="images/image_1.png" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-1.5 font-mono text-[11px] text-pure-white text-left">
+        <label class="flex flex-col gap-1">
+          <span class="font-bold text-muted-on-dark">اسم القسم *</span>
+          <input id="cat-name" type="text" required placeholder="مثال: أحذية رياضية" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2.5 text-sm font-bold text-pure-white">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-bold text-muted-on-dark">وصف مختصر</span>
+          <input id="cat-desc" type="text" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white">
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="flex flex-col gap-1">
+            <span class="font-bold text-muted-on-dark">لون خلفية القسم</span>
+            <select id="cat-theme" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-bold text-pure-white">
+              <option value="light">أبيض نقي</option>
+              <option value="sand">بيج رملي</option>
+              <option value="dark">أسود فحمي</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-bold text-muted-on-dark">الترتيب</span>
+            <input id="cat-order" type="number" dir="ltr" value="10" class="rounded-xl bg-obsidian border border-outline-dark px-3 py-2 font-mono font-bold text-pure-white text-left">
+          </label>
+        </div>
+        <label class="inline-flex items-center gap-2 cursor-pointer">
+          <input id="cat-active" type="checkbox" checked class="rounded bg-obsidian border-outline-dark text-emerald-500">
+          <span class="font-bold text-warm-sand">إظهار القسم في المتجر</span>
+        </label>
+        <button type="submit" class="w-full py-3 rounded-full gold-gradient-btn text-sm font-black">حفظ القسم</button>
       </form>
     </div>
   </div>

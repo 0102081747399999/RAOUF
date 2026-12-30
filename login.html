@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>تسجيل دخول الإدارة — RAOUF Store</title>
+  <meta name="robots" content="noindex,nofollow">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=JetBrains+Mono:wght@600;700&family=Montserrat:ital,wght@0,800;0,900;1,900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="hero-luxury-bg text-pure-white min-h-screen flex flex-col items-center justify-center p-4">
+
+  <div class="w-full max-w-md flex flex-col gap-5">
+    <!-- Brand Lockup -->
+    <div class="flex flex-col items-center gap-3 text-center">
+      <a href="index.html" class="raouf-brand-link" aria-label="RAOUF Store">
+        <span class="raouf-emblem" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+            <path d="M8 6H19.5C23.4 6 26 8.3 26 11.8C26 14.6 24.2 16.7 21.2 17.4L26.5 26H21.1L16.4 17.8H12.6V26H8V6ZM12.6 14H18.7C20.4 14 21.4 13.1 21.4 11.8C21.4 10.5 20.4 9.7 18.7 9.7H12.6V14Z" fill="#D4AF61"/>
+            <path d="M4.8 26L9.2 18.5H6L3 26H4.8Z" fill="#B01E38"/>
+          </svg>
+        </span>
+        <span class="raouf-wordmark-wrap">
+          <span class="raouf-wordmark-main">RAOUF</span>
+          <span class="raouf-wordmark-sub">
+            <span class="raouf-wordmark-bar"></span>
+            <span class="raouf-wordmark-store">ADMIN PANEL</span>
+          </span>
+        </span>
+      </a>
+      <p class="text-xs font-bold text-muted-on-dark">منطقة خاصة بصاحب المتجر فقط — محمية بكلمة مرور آمنة</p>
+    </div>
+
+    <!-- Main Auth Card -->
+    <div class="rounded-2xl bg-charcoal-slate luxury-gold-border p-6 shadow-2xl flex flex-col gap-5">
+      <!-- Loading Check State -->
+      <div id="auth-loading-state" class="py-8 flex flex-col items-center gap-3 text-center">
+        <span class="material-symbols-outlined text-3xl text-bronze-gold animate-spin">progress_activity</span>
+        <p class="text-sm font-bold text-warm-sand">جاري التحقق من حالة الأمان...</p>
+      </div>
+
+      <!-- Status / Error Alert -->
+      <div id="auth-alert-box" hidden class="rounded-xl p-3.5 text-xs font-extrabold border"></div>
+
+      <!-- LOGIN FORM -->
+      <form id="admin-login-form" hidden class="flex flex-col gap-4">
+        <div class="text-center">
+          <h1 class="font-black text-xl text-pure-white">تسجيل دخول الإدارة</h1>
+          <p class="text-xs font-bold text-muted-on-dark mt-1">أدخل بيانات المدير للوصول إلى لوحة التحكم</p>
+        </div>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="text-xs font-extrabold text-warm-sand">البريد الإلكتروني للإدارة</span>
+          <input
+            id="login-email"
+            type="email"
+            dir="ltr"
+            required
+            autocomplete="username"
+            placeholder="admin@raoufstore.com"
+            class="w-full rounded-xl bg-obsidian border border-outline-dark px-4 py-3 text-sm font-bold text-pure-white text-left focus:border-bronze-gold focus:ring-bronze-gold"
+          >
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="text-xs font-extrabold text-warm-sand">كلمة المرور</span>
+          <div class="relative">
+            <input
+              id="login-password"
+              type="password"
+              dir="ltr"
+              required
+              autocomplete="current-password"
+              placeholder="••••••••"
+              class="w-full rounded-xl bg-obsidian border border-outline-dark px-4 py-3 pl-11 text-sm font-bold text-pure-white text-left focus:border-bronze-gold focus:ring-bronze-gold"
+            >
+            <button type="button" data-toggle-pass="login-password" aria-label="إظهار أو إخفاء كلمة المرور" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-on-dark hover:text-bronze-gold">
+              <span class="material-symbols-outlined text-lg">visibility</span>
+            </button>
+          </div>
+        </label>
+
+        <button id="login-submit-btn" type="submit" class="w-full py-3.5 rounded-full gold-gradient-btn text-sm font-black flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-lg">lock_open</span>
+          <span>دخول إلى لوحة التحكم</span>
+        </button>
+
+        <button id="forgot-pass-btn" type="button" class="text-xs font-bold text-muted-on-dark hover:text-bronze-gold text-center">
+          نسيت كلمة المرور؟ (يتطلب تفعيل Firebase Auth)
+        </button>
+      </form>
+
+      <!-- FIRST-TIME OWNER SETUP FORM (Only appears if no admin exists yet) -->
+      <form id="admin-setup-form" hidden class="flex flex-col gap-4">
+        <div class="text-center">
+          <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-bronze-gold/15 border border-bronze-gold/40 text-bronze-gold font-extrabold text-[11px] mb-2">
+            إعداد لمرة واحدة فقط
+          </span>
+          <h1 class="font-black text-xl text-pure-white">إنشاء حساب المدير الوحيد</h1>
+          <p class="text-xs font-bold text-muted-on-dark mt-1">اختر بريدك الإلكتروني وكلمة مرور قوية خاصة بك لحماية لوحة التحكم</p>
+        </div>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="text-xs font-extrabold text-warm-sand">البريد الإلكتروني الخاص بك</span>
+          <input
+            id="setup-email"
+            type="email"
+            dir="ltr"
+            required
+            placeholder="admin@raoufstore.com"
+            class="w-full rounded-xl bg-obsidian border border-outline-dark px-4 py-3 text-sm font-bold text-pure-white text-left focus:border-bronze-gold"
+          >
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="text-xs font-extrabold text-warm-sand">كلمة المرور (8 أحرف على الأقل)</span>
+          <div class="relative">
+            <input
+              id="setup-password"
+              type="password"
+              dir="ltr"
+              minlength="8"
+              required
+              placeholder="اكتب كلمة مرور قوية"
+              class="w-full rounded-xl bg-obsidian border border-outline-dark px-4 py-3 pl-11 text-sm font-bold text-pure-white text-left focus:border-bronze-gold"
+            >
+            <button type="button" data-toggle-pass="setup-password" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-on-dark hover:text-bronze-gold">
+              <span class="material-symbols-outlined text-lg">visibility</span>
+            </button>
+          </div>
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="text-xs font-extrabold text-warm-sand">تأكيد كلمة المرور</span>
+          <input
+            id="setup-password-confirm"
+            type="password"
+            dir="ltr"
+            minlength="8"
+            required
+            placeholder="أعد كتابة كلمة المرور"
+            class="w-full rounded-xl bg-obsidian border border-outline-dark px-4 py-3 text-sm font-bold text-pure-white text-left focus:border-bronze-gold"
+          >
+        </label>
+
+        <button id="setup-submit-btn" type="submit" class="w-full py-3.5 rounded-full gold-gradient-btn text-sm font-black flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-lg">verified_user</span>
+          <span>حفظ حساب المدير والدخول</span>
+        </button>
+      </form>
+
+      <!-- Gentle Note when Firebase Auth Email/Password is not yet turned on -->
+      <div id="fb-auth-hint" hidden class="rounded-xl bg-obsidian border border-bronze-gold/40 p-3 text-[11px] font-bold text-warm-sand leading-relaxed">
+        <span class="text-bronze-gold font-black">ملاحظة أمان مهمة:</span>
+        للحصول على حماية سحابية كاملة تمنع أي زائر من التعديل على قاعدة البيانات، يرجى تفعيل
+        <strong dir="ltr" class="text-pure-white">Email/Password</strong> من صفحة Authentication في Firebase Console ثم نشر قواعد <code class="text-bronze-gold">firestore.rules</code> من تبويب "الإعدادات والأمان" داخل لوحة التحكم.
+      </div>
+    </div>
+
+    <!-- Back to Store Link -->
+    <a href="index.html" class="inline-flex items-center justify-center gap-1.5 text-xs font-extrabold text-muted-on-dark hover:text-bronze-gold transition-colors">
+      <span class="material-symbols-outlined text-base">arrow_forward</span>
+      <span>العودة إلى المتجر الرئيسي</span>
+    </a>
+  </div>
+
+  <script src="js/file-protocol-helper.js"></script>
+  <script type="module">
+    import {
+      waitForAdminSession,
+      checkAdminSetupStatus,
+      setupFirstAdminAccount,
+      loginAdmin,
+      requestPasswordReset
+    } from "./js/auth-service.js";
+
+    const loadingEl = document.getElementById("auth-loading-state");
+    const loginForm = document.getElementById("admin-login-form");
+    const setupForm = document.getElementById("admin-setup-form");
+    const alertBox = document.getElementById("auth-alert-box");
+    const authHint = document.getElementById("fb-auth-hint");
+
+    function showAlert(msg, type = "error") {
+      alertBox.hidden = false;
+      alertBox.className =
+        type === "success"
+          ? "rounded-xl p-3.5 text-xs font-extrabold border border-emerald-500/40 bg-emerald-950/70 text-emerald-300"
+          : "rounded-xl p-3.5 text-xs font-extrabold border border-crimson-accent bg-crimson-accent/15 text-pure-white";
+      alertBox.textContent = msg;
+    }
+
+    document.querySelectorAll("[data-toggle-pass]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.togglePass);
+        if (!input) return;
+        const isPass = input.type === "password";
+        input.type = isPass ? "text" : "password";
+        btn.querySelector("span").textContent = isPass ? "visibility_off" : "visibility";
+      });
+    });
+
+    (async () => {
+      const existingSession = await waitForAdminSession();
+      if (existingSession) {
+        window.location.replace("dashboard.html");
+        return;
+      }
+
+      const status = await checkAdminSetupStatus();
+      loadingEl.hidden = true;
+
+      if (!status.firebaseAuthAvailable) {
+        authHint.hidden = false;
+      }
+
+      if (status.isConfigured) {
+        loginForm.hidden = false;
+        if (status.configuredEmail) {
+          document.getElementById("login-email").value = status.configuredEmail;
+        }
+      } else {
+        setupForm.hidden = false;
+      }
+    })();
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      alertBox.hidden = true;
+      const btn = document.getElementById("login-submit-btn");
+      btn.disabled = true;
+      const orig = btn.innerHTML;
+      btn.textContent = "جاري التحقق...";
+      try {
+        await loginAdmin(
+          document.getElementById("login-email").value,
+          document.getElementById("login-password").value
+        );
+        showAlert("تم تسجيل الدخول بنجاح! جاري التحويل...", "success");
+        setTimeout(() => window.location.replace("dashboard.html"), 300);
+      } catch (err) {
+        showAlert(err.message || "بيانات الدخول غير صحيحة");
+        btn.disabled = false;
+        btn.innerHTML = orig;
+      }
+    });
+
+    setupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      alertBox.hidden = true;
+      const email = document.getElementById("setup-email").value;
+      const pass = document.getElementById("setup-password").value;
+      const confirmPass = document.getElementById("setup-password-confirm").value;
+      if (pass !== confirmPass) {
+        showAlert("كلمتا المرور غير متطابقتين");
+        return;
+      }
+      const btn = document.getElementById("setup-submit-btn");
+      btn.disabled = true;
+      const orig = btn.innerHTML;
+      btn.textContent = "جاري الحفظ وتشفير كلمة المرور...";
+      try {
+        await setupFirstAdminAccount(email, pass);
+        showAlert("تم إنشاء حساب المدير وحماية لوحة التحكم بنجاح!", "success");
+        setTimeout(() => window.location.replace("dashboard.html"), 400);
+      } catch (err) {
+        showAlert(err.message || "تعذر إنشاء الحساب");
+        btn.disabled = false;
+        btn.innerHTML = orig;
+      }
+    });
+
+    document.getElementById("forgot-pass-btn")?.addEventListener("click", async () => {
+      const email = document.getElementById("login-email").value.trim();
+      if (!email) {
+        showAlert("اكتب بريدك الإلكتروني أولاً ثم اضغط نسيت كلمة المرور");
+        return;
+      }
+      try {
+        await requestPasswordReset(email);
+        showAlert("تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني", "success");
+      } catch (err) {
+        showAlert("لاستخدام الاستعادة عبر البريد الإلكتروني فعّل Firebase Authentication (Email/Password) أولاً");
+      }
+    });
+  </script>
+</body>
+</html>

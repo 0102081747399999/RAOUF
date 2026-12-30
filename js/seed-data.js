@@ -1,5 +1,5 @@
 /**
- * RAOUF STORE — Sportswear Catalog, Reviews & Store Settings
+ * RAOUF Store — Catalog, Categories, Offers, Design Defaults, Reviews & Settings
  * Owner Phone & WhatsApp: 01023403147
  */
 
@@ -17,6 +17,106 @@ export const DEFAULT_STORE_SETTINGS = {
   deliveryPromise: "توصيل سريع لباب البيت لجميع المحافظات خلال 24 - 48 ساعة",
   announcementText: "RAOUF Store · توصيل سريع لجميع المحافظات · شحن مجاني فوق 1,500 EGP · واتساب: 01023403147"
 };
+
+export const DEFAULT_DESIGN_SETTINGS = {
+  // Hero Section
+  heroBadge: "NEW DROP 2026",
+  heroTitle: "قوة الأداء وفخامة الاستايل الرياضي",
+  heroTag1: "تيشيرتات تقنية",
+  heroTag2: "شورتات مخططة",
+  heroTag3: "استريتشات",
+  heroDeliveryLine: "توصيل سريع لباب البيت لجميع المحافظات (24 - 48 ساعة)",
+  heroCtaText: "تسوق الآن",
+  heroWhatsappText: "اطلب واتساب",
+  heroImage: "images/image_1.png",
+  heroCaptionRight: "خامات رياضية احترافية · جيم وشارع",
+  heroCaptionLeft: "RAOUF PERFORMANCE",
+  heroStat1Val: "24-48h",
+  heroStat1Label: "توصيل سريع",
+  heroStat2Val: "4.9 ★",
+  heroStat2Label: "تقييم العملاء",
+  heroStat3Val: "14 يوم",
+  heroStat3Label: "ضمان استبدال",
+
+  // Main Sections Headings & Banner Images
+  teesBadge: "تيشيرتات RAOUF الرياضية",
+  teesTitle: "تيشيرتات الأداء الفائق",
+  teesSubtitle: "اختر اللون والمقاس مباشرة من البطاقة مع توصيل سريع لباب البيت.",
+
+  shortsBadge: "شورتات RAOUF المخططة",
+  shortsTitle: "شورتات بخطوط جانبية متباينة",
+  shortsSubtitle: "خياطة مقواة وجيوب بسحاب خفي لحرية حركة كاملة في الجيم والمشوار.",
+  shortsZoomImage: "images/image_5.png",
+  shortsZoomCaption: "اضغط لتقريب الخياطة",
+
+  leggingsBadge: "قسم الاستريتشات الضاغطة",
+  leggingsTitle: "استريتشات الأداء والدعم العالي",
+  leggingsSubtitle: "مرونة رباعية وثبات كامل للشباب والنساء بدون شفافية أثناء التمرين.",
+
+  // Offers Section (shown automatically when active offers exist)
+  offersBadge: "عروض حصرية لفترة محدودة",
+  offersTitle: "العروض والخصومات الحالية",
+  offersSubtitle: "خصومات مفعّلة تلقائياً على القطع المختارة لفترة محدودة.",
+
+  // About & Rating Section
+  ratingScore: "4.9 / 5.0",
+  ratingLabel: "تقييم RAOUF Store (+1,480 عميل)",
+  reviewsTitle: "آراء العملاء والتواصل المباشر",
+  aboutTitle: "عن RAOUF Store",
+  aboutSubtitle: "ستور الملابس الرياضية الفاخرة",
+  aboutDescription:
+    "نقدم في RAOUF Store أقوى تشكيلة ملابس رياضية للشباب والنساء بخامات تقنية وتقفيل احترافي، مع توصيل سريع لباب البيت لجميع محافظات مصر خلال 24 - 48 ساعة ودفع عند الاستلام أو فودافون كاش."
+};
+
+export const SEED_CATEGORIES = [
+  {
+    id: "tees",
+    name: "تيشيرتات رياضية",
+    slug: "tees",
+    description: "تيشيرتات تقنية مسامية للأداء العالي والشارع",
+    image: "images/image_2.png",
+    sectionTheme: "light",
+    badgeText: "تيشيرتات RAOUF الرياضية",
+    active: true,
+    showOnHome: true,
+    sortOrder: 1,
+    builtIn: true
+  },
+  {
+    id: "shorts",
+    name: "شورتات مخططة",
+    slug: "shorts",
+    description: "شورتات بخطوط جانبية متباينة وجيوب بسحاب خفي",
+    image: "images/image_5.png",
+    sectionTheme: "sand",
+    badgeText: "شورتات RAOUF المخططة",
+    active: true,
+    showOnHome: true,
+    sortOrder: 2,
+    builtIn: true
+  },
+  {
+    id: "leggings",
+    name: "استريتشات ضاغطة",
+    slug: "leggings",
+    description: "استريتشات كومبريشن عالية الدعم للشباب والنساء",
+    image: "images/image_6.png",
+    sectionTheme: "dark",
+    badgeText: "قسم الاستريتشات الضاغطة",
+    active: true,
+    showOnHome: true,
+    sortOrder: 3,
+    builtIn: true
+  }
+];
+
+export const CATEGORY_PRESETS = [
+  { id: "mens-wear", name: "ملابس رجالي", description: "تشكيلة رياضية متكاملة للشباب والرجال", sectionTheme: "dark", image: "images/image_4.png" },
+  { id: "womens-wear", name: "ملابس حريمي", description: "أطقم واستريتشات رياضية فاخرة للنساء", sectionTheme: "sand", image: "images/image_6.png" },
+  { id: "sports-shoes", name: "أحذية رياضية", description: "أحذية جري وتمرين مريحة وعالية الأداء", sectionTheme: "light", image: "images/image_1.png" },
+  { id: "tracksuits", name: "أطقم رياضية", description: "أطقم متناسقة للجيم والخروج", sectionTheme: "dark", image: "images/image_1.png" },
+  { id: "accessories", name: "إكسسوارات رياضية", description: "شنط، جوارب، ومكملات تمرين احترافية", sectionTheme: "sand", image: "images/image_5.png" }
+];
 
 export const SEED_REVIEWS = [
   {
@@ -43,7 +143,6 @@ export const SEED_REVIEWS = [
 ];
 
 export const SEED_PRODUCTS = [
-  // ======================== 1. قسم التيشيرتات الرياضية ========================
   {
     id: "arkan-pro-tee",
     sku: "RF-TEE-01",
@@ -56,6 +155,7 @@ export const SEED_PRODUCTS = [
     category: "tees",
     gender: "mens",
     isNew: false,
+    active: true,
     sortOrder: 1,
     badge: "الأكثر مبيعاً",
     badgeTone: "crimson",
@@ -86,6 +186,7 @@ export const SEED_PRODUCTS = [
     category: "tees",
     gender: "mens",
     isNew: true,
+    active: true,
     sortOrder: 2,
     badge: "وصلنا حديثاً",
     badgeTone: "olive",
@@ -116,6 +217,7 @@ export const SEED_PRODUCTS = [
     category: "tees",
     gender: "mens",
     isNew: true,
+    active: true,
     sortOrder: 3,
     badge: "جديد",
     badgeTone: "crimson",
@@ -136,8 +238,6 @@ export const SEED_PRODUCTS = [
       { name: "أحمر داكن", hex: "#B01E38", swatchClass: "bg-crimson-accent", image: "images/image_2.png", imgVariantClass: "img-variant-crimson" }
     ]
   },
-
-  // ======================== 2. قسم الشورتات المخططة جانبياً ========================
   {
     id: "arkan-striped-white",
     sku: "RF-SHT-01",
@@ -150,6 +250,7 @@ export const SEED_PRODUCTS = [
     category: "shorts",
     gender: "mens",
     isNew: false,
+    active: true,
     sortOrder: 4,
     badge: "الأكثر طلباً",
     badgeTone: "crimson",
@@ -178,6 +279,7 @@ export const SEED_PRODUCTS = [
     category: "shorts",
     gender: "mens",
     isNew: true,
+    active: true,
     sortOrder: 5,
     badge: "جديد",
     badgeTone: "olive",
@@ -194,8 +296,6 @@ export const SEED_PRODUCTS = [
       { name: "أبيض / خط أسود", hex: "#FFFFFF", swatchClass: "swatch-striped-white-black", image: "images/image_5.png", imgVariantClass: "img-variant-white" }
     ]
   },
-
-  // ======================== 3. قسم الاستريتشات والملابس الضاغطة ========================
   {
     id: "sculpt-leggings-womens",
     sku: "RF-LEG-01",
@@ -208,6 +308,7 @@ export const SEED_PRODUCTS = [
     category: "leggings",
     gender: "womens",
     isNew: false,
+    active: true,
     sortOrder: 6,
     badge: "Squat-Proof",
     badgeTone: "crimson",
@@ -238,6 +339,7 @@ export const SEED_PRODUCTS = [
     category: "leggings",
     gender: "womens",
     isNew: true,
+    active: true,
     sortOrder: 7,
     badge: "وصلنا حديثاً",
     badgeTone: "olive",
@@ -268,6 +370,7 @@ export const SEED_PRODUCTS = [
     category: "leggings",
     gender: "mens",
     isNew: true,
+    active: true,
     sortOrder: 8,
     badge: "أداء احترافي",
     badgeTone: "crimson",

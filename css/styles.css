@@ -54,6 +54,9 @@ p, span, a, button, input, select, textarea, label {
 }
 
 select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
   background-position: left 0.75rem center !important;
   padding-left: 2.25rem !important;
   padding-right: 0.875rem !important;

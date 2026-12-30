@@ -1,12 +1,14 @@
 /**
- * ARKAN | أركان — Dedicated Product Page Controller (product.html)
- * Mobile-First · Bold Cairo · Clean Photos · EGP Currency · WhatsApp Direct Order
+ * RAOUF Store — Dedicated Product Page Controller (product.html)
+ * Automatically applies active Firestore Offers & Discounts
  */
 import {
   subscribeToProducts,
+  subscribeToOffers,
   subscribeToSettings,
   addItemToCart,
   getCachedSettings,
+  computeEffectivePricing,
   toEgyptWhatsAppNumber
 } from "./data-service.js";
 import { OWNER_WHATSAPP_INTL } from "./seed-data.js";
@@ -20,6 +22,7 @@ import {
 import { trackEvent } from "./firebase-config.js";
 
 let allProducts = [];
+let allOffers = [];
 let currentProduct = null;
 let storeSettings = getCachedSettings();
 let cartController = null;
@@ -44,9 +47,18 @@ document.addEventListener("DOMContentLoaded", () => {
     if (currentProduct) renderCompleteTheLookSection();
   });
 
+  subscribeToOffers((offers) => {
+    allOffers = offers;
+    if (currentProduct) {
+      renderProductDetailView();
+      renderCompleteTheLookSection();
+      renderRelatedProducts();
+    }
+  });
+
   subscribeToProducts((products) => {
-    allProducts = products;
-    const found = products.find((p) => p.id === requestedId) || products[0];
+    allProducts = products.filter((p) => p.active !== false);
+    const found = allProducts.find((p) => p.id === requestedId) || allProducts[0];
     if (!found) return;
 
     const isFirstLoad = !currentProduct || currentProduct.id !== found.id;
@@ -65,9 +77,10 @@ document.addEventListener("DOMContentLoaded", () => {
       state.qty = 1;
 
       document.title = `${found.name} — RAOUF Store`;
+      const pricing = computeEffectivePricing(found, allOffers);
       trackEvent("view_item", {
         currency: "EGP",
-        value: found.price,
+        value: pricing.effectivePrice,
         items: [{ item_id: found.id, item_name: found.name }]
       });
     }
@@ -81,6 +94,7 @@ document.addEventListener("DOMContentLoaded", () => {
 function renderProductDetailView() {
   if (!currentProduct) return;
   const p = currentProduct;
+  const pricing = computeEffectivePricing(p, allOffers);
 
   const breadcrumbName = document.getElementById("pd-breadcrumb-name");
   if (breadcrumbName) breadcrumbName.textContent = p.name;
@@ -104,11 +118,11 @@ function renderProductDetailView() {
         <button
           type="button"
           data-pd-thumb="${src}"
-          class="w-18 h-18 sm:w-20 sm:h-20 rounded-xl overflow-hidden border-2 ${
+          class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border-2 ${
             src === state.image ? "border-bronze-gold" : "border-outline-dark"
           } bg-charcoal-slate shrink-0"
         >
-          <img src="${src}" alt="" class="w-16 h-16 sm:w-20 sm:h-20 object-cover">
+          <img src="${src}" alt="" class="w-full h-full object-cover">
         </button>
       `
       )
@@ -130,13 +144,13 @@ function renderProductDetailView() {
   if (titleEl) titleEl.textContent = p.name;
 
   const priceEl = document.getElementById("pd-price");
-  if (priceEl) priceEl.innerHTML = formatPriceHTML(p.price);
+  if (priceEl) priceEl.innerHTML = formatPriceHTML(pricing.effectivePrice);
 
   const oldPriceEl = document.getElementById("pd-old-price");
   if (oldPriceEl) {
-    if (p.oldPrice) {
+    if (pricing.hasDiscount) {
       oldPriceEl.hidden = false;
-      oldPriceEl.textContent = formatPriceEGP(p.oldPrice);
+      oldPriceEl.textContent = formatPriceEGP(pricing.originalPrice);
     } else {
       oldPriceEl.hidden = true;
     }
@@ -151,11 +165,10 @@ function renderProductDetailView() {
   const fitEl = document.getElementById("pd-fit");
   if (fitEl) fitEl.textContent = p.fitType || "Athletic Fit";
 
-  // Direct WhatsApp Inquiry Link for this product
   const waBtn = document.getElementById("pd-whatsapp-order-btn");
   if (waBtn) {
     const waTarget = toEgyptWhatsAppNumber(storeSettings.whatsappNumber || OWNER_WHATSAPP_INTL);
-    const msg = `مرحباً RAOUF Store، أريد طلب:\n*${p.name}*\nاللون: ${state.colorName}\nالمقاس: ${state.size}\nالعدد: ${state.qty}\nالسعر: ${formatPriceEGP(p.price * state.qty)}`;
+    const msg = `مرحباً RAOUF Store، أريد طلب:\n*${p.name}*\nاللون: ${state.colorName}\nالمقاس: ${state.size}\nالعدد: ${state.qty}\nالسعر: ${formatPriceEGP(pricing.effectivePrice * state.qty)}`;
     waBtn.href = `https://wa.me/${waTarget}?text=${encodeURIComponent(msg)}`;
   }
 
@@ -176,6 +189,7 @@ function renderProductDetailView() {
           class="swatch-btn w-8 h-8 rounded-full ${c.swatchClass || ""} ${
           c.name === state.colorName ? "is-active-dark" : "border border-outline-dark"
         }"
+          style="${!c.swatchClass && c.hex ? `background-color:${c.hex}` : ""}"
         ></button>
       `
       )
@@ -237,10 +251,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("pd-add-to-cart-btn")?.addEventListener("click", () => {
     if (!currentProduct) return;
+    const pricing = computeEffectivePricing(currentProduct, allOffers);
     addItemToCart({
       productId: currentProduct.id,
       name: currentProduct.name,
-      price: currentProduct.price,
+      price: pricing.effectivePrice,
       color: state.colorName,
       size: state.size,
       image: state.image || currentProduct.image,
@@ -302,8 +317,10 @@ function renderCompleteTheLookSection() {
   }
 
   wrap.hidden = false;
+  const p1 = computeEffectivePricing(currentProduct, allOffers).effectivePrice;
+  const p2 = computeEffectivePricing(companion, allOffers).effectivePrice;
   const discountPct = Number(storeSettings.bundleDiscountPercent || 15);
-  const sum = Number(currentProduct.price) + Number(companion.price);
+  const sum = p1 + p2;
   const bundleTotal = Math.round(sum * (1 - discountPct / 100));
 
   wrap.innerHTML = `
@@ -335,7 +352,7 @@ function renderCompleteTheLookSection() {
   `;
 
   document.getElementById("pd-add-bundle-btn")?.addEventListener("click", () => {
-    const p1Price = Math.round(currentProduct.price * (1 - discountPct / 100));
+    const p1Price = Math.round(p1 * (1 - discountPct / 100));
     const p2Price = bundleTotal - p1Price;
 
     addItemToCart({
@@ -357,7 +374,7 @@ function renderCompleteTheLookSection() {
       qty: 1
     });
 
-    showToast("تمت إضافة الطقم بخصم 15% للسلة");
+    showToast(`تمت إضافة الطقم بخصم ${discountPct}% للسلة`);
     cartController?.openCartDrawer();
   });
 }
@@ -368,21 +385,22 @@ function renderRelatedProducts() {
 
   const others = allProducts.filter((p) => p.id !== currentProduct.id).slice(0, 3);
   grid.innerHTML = others
-    .map(
-      (p) => `
-      <a href="product.html?id=${encodeURIComponent(p.id)}" class="product-card rounded-2xl bg-pure-white text-obsidian border border-outline-light p-4 flex flex-col justify-between gap-3">
-        <div class="product-img-wrap bg-surface-soft">
-          <img src="${p.image}" alt="${p.name}" class="w-full h-64 object-cover">
-        </div>
-        <div>
-          <div class="flex items-start justify-between gap-2">
-            <h3 class="font-extrabold text-base text-right">${p.name}</h3>
-            <div class="text-sm text-crimson-accent shrink-0">${formatPriceHTML(p.price)}</div>
+    .map((p) => {
+      const pr = computeEffectivePricing(p, allOffers);
+      return `
+        <a href="product.html?id=${encodeURIComponent(p.id)}" class="product-card rounded-2xl bg-pure-white text-obsidian border border-outline-light p-4 flex flex-col justify-between gap-3">
+          <div class="product-img-wrap bg-surface-soft">
+            <img src="${p.image}" alt="${p.name}" class="w-full h-64 object-cover">
           </div>
-          <p class="font-semibold text-xs text-muted-on-light mt-1 text-right">${p.subtitle || ""}</p>
-        </div>
-      </a>
-    `
-    )
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-extrabold text-base text-right">${p.name}</h3>
+              <div class="text-sm text-crimson-accent shrink-0">${formatPriceHTML(pr.effectivePrice)}</div>
+            </div>
+            <p class="font-semibold text-xs text-muted-on-light mt-1 text-right">${p.subtitle || ""}</p>
+          </div>
+        </a>
+      `;
+    })
     .join("");
 }
